@@ -112,7 +112,14 @@ export default function ReserveModal({ bag, user, initialQty, initialPaymentChoi
   // l'étape suivante ; le code de retrait n'est montré qu'après paiement
   // confirmé (voir PaymentResult.jsx, appelé par App.jsx via ?paid=1).
   async function handleConfirmCard() {
-    if (!paymentsLive) return; // double sécurité, le bouton est déjà masqué dans ce cas
+    // Double sécurité : BagDetail.jsx masque déjà ce bouton tant que ce flag
+    // est à false, mais un échec silencieux ici (voir la régression du
+    // 2026-11-28 — BagDetail affichait les boutons sans vérifier le flag) ne
+    // doit plus jamais passer inaperçu, d'où le message d'erreur explicite.
+    if (!paymentsLive) {
+      setError("Les paiements ne sont pas encore activés.");
+      return;
+    }
     setError("");
     setRedirecting(true);
     try {
@@ -153,7 +160,11 @@ export default function ReserveModal({ bag, user, initialQty, initialPaymentChoi
   // jusqu'au retrait, voir schema-v39), donc le code de retrait est montré
   // tout de suite plutôt que d'attendre un retour de paiement qui n'existe pas.
   async function handleConfirmCash() {
-    if (!paymentsLive || !cashPhone.trim() || !cashConsent) return;
+    if (!paymentsLive) {
+      setError("Les paiements ne sont pas encore activés.");
+      return;
+    }
+    if (!cashPhone.trim() || !cashConsent) return;
     setError("");
     setRedirecting(true);
     try {

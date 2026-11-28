@@ -8,6 +8,7 @@ import { notifyEngaged } from "./InstallPrompt.jsx";
 import { displayPriceCents } from "../lib/pricing.js";
 import { trackEvent } from "../lib/analytics";
 import { hasCashNoShowHistory } from "../lib/reservations";
+import { arePaymentsLive } from "../lib/payments";
 
 // Icône "Share2" de Lucide (trois points reliés) — même icône que celle
 // utilisée pour "Partager" dans tatuca, pour rester cohérent entre les apps.
@@ -44,6 +45,17 @@ export default function BagDetail({ bag, user, rating, isFavorite, onToggleFavor
   const [qty, setQty] = useState(1);
   useEffect(() => setQty(1), [bag.id]);
   const maxQty = Math.max(1, bag.quantity_left ?? 1);
+  // Démarre bloqué (fail-closed, même raisonnement que ReserveModal.jsx) —
+  // RÉGRESSION CORRIGÉE : cette page affichait les boutons de paiement sans
+  // jamais vérifier ce flag (il n'était contrôlé que dans ReserveModal, qui
+  // ne gardait plus ce rôle une fois quantité/prix/réserver déplacés ici
+  // lors de la fusion BagDetail/ReserveModal). ReserveModal re-vérifie quand
+  // même paymentsLive avant toute réservation réelle (double sécurité), mais
+  // il ne faut pas compter sur une deuxième couche pour masquer un bouton.
+  const [paymentsLive, setPaymentsLive] = useState(false);
+  useEffect(() => {
+    arePaymentsLive().then(setPaymentsLive);
+  }, []);
   function changeQty(delta) {
     setQty((q) => Math.min(maxQty, Math.max(1, q + delta)));
   }
@@ -385,6 +397,10 @@ export default function BagDetail({ bag, user, rating, isFavorite, onToggleFavor
               <button className="btn" disabled>
                 {t("badge.soldOut")}
               </button>
+            ) : !paymentsLive ? (
+              <p className="page-sub" style={{ margin: 0 }}>
+                {t("reserve.paymentsComingSoon")}
+              </p>
             ) : bag.merchants?.cash_enabled ? (
               <>
                 <button className="btn" onClick={() => onReserve(bag, { qty, paymentChoice: "card" })}>
