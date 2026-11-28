@@ -211,7 +211,7 @@ const CONTENT = {
         },
         {
           heading: "2. Cookies de mesure d'audience",
-          text: "Déposés uniquement après votre consentement explicite via le bandeau : les cookies Google Analytics (notamment _ga, _ga_*, _gid), qui nous permettent de mesurer la fréquentation du site de façon agrégée, jusqu'à 13 mois.",
+          text: "Déposés uniquement après votre consentement explicite via le bandeau : les cookies Google Analytics (notamment _ga, _ga_*, _gid), qui nous permettent de mesurer la fréquentation du site de façon agrégée, jusqu'à 13 mois ; ainsi que les cookies Microsoft Clarity (_clck, _clsk), qui nous permettent d'analyser l'ergonomie du site (parcours de navigation, zones d'interaction) de façon agrégée, jusqu'à 12 mois.",
         },
         {
           heading: "3. Cookies publicitaires",
@@ -402,7 +402,7 @@ const CONTENT = {
         },
         {
           heading: "2. Reichweitenmessungs-Cookies",
-          text: "Nur nach ausdrücklicher Zustimmung über das Banner gesetzt: die Google-Analytics-Cookies (u. a. _ga, _ga_*, _gid), die uns eine aggregierte Besuchermessung ermöglichen, bis zu 13 Monate.",
+          text: "Nur nach ausdrücklicher Zustimmung über das Banner gesetzt: die Google-Analytics-Cookies (u. a. _ga, _ga_*, _gid), die uns eine aggregierte Besuchermessung ermöglichen, bis zu 13 Monate; sowie die Microsoft-Clarity-Cookies (_clck, _clsk), die uns eine aggregierte Analyse der Benutzerfreundlichkeit (Navigationspfade, Interaktionsbereiche) ermöglichen, bis zu 12 Monate.",
         },
         {
           heading: "3. Werbe-Cookies",
@@ -593,7 +593,7 @@ const CONTENT = {
         },
         {
           heading: "2. Audience-measurement cookies",
-          text: "Only set after your explicit consent via the banner: the Google Analytics cookies (notably _ga, _ga_*, _gid), which let us measure site traffic in aggregate, for up to 13 months.",
+          text: "Only set after your explicit consent via the banner: the Google Analytics cookies (notably _ga, _ga_*, _gid), which let us measure site traffic in aggregate, for up to 13 months; and the Microsoft Clarity cookies (_clck, _clsk), which let us analyze site usability (navigation paths, interaction areas) in aggregate, for up to 12 months.",
         },
         {
           heading: "3. Advertising cookies",

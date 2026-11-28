@@ -1060,7 +1060,7 @@
         <span data-i18n="cookies.marketingLabel">Marketing</span>
         <button type="button" class="cookie-toggle" id="cookie-marketing-toggle" aria-label="marketing"><span class="cookie-toggle-knob"></span></button>
       </div>
-      <p class="cookie-section-text" data-i18n="cookies.marketingText">Si vous acceptez ces cookies, nous mesurons l'audience du site (Google Analytics) et partageons des données avec Meta (Meta Pixel) à des fins publicitaires. Ce choix n'affecte en rien le fonctionnement de l'app.</p>
+      <p class="cookie-section-text" data-i18n="cookies.marketingText">Si vous acceptez ces cookies, nous mesurons l'audience du site (Google Analytics), observons les sessions pour améliorer l'ergonomie (Microsoft Clarity) et partageons des données avec Meta (Meta Pixel) à des fins publicitaires. Ce choix n'affecte en rien le fonctionnement de l'app.</p>
 
       <p class="cookie-modal-footnote">
         <span data-i18n="cookies.footnote">Pour en savoir plus sur les cookies que nous utilisons, consultez notre</span>
@@ -1171,7 +1171,7 @@
       "cookies.requiredText": "Ces cookies sont indispensables pour naviguer sur relief.lu et utiliser ses fonctions de base : rester connecté, mémoriser votre langue et votre position pour trier par distance. L'app ne fonctionne pas correctement sans eux.",
       "cookies.optionalTitle": "Cookies optionnels",
       "cookies.marketingLabel": "Marketing",
-      "cookies.marketingText": "Si vous acceptez ces cookies, nous mesurons l'audience du site (Google Analytics) et partageons des données avec Meta (Meta Pixel) à des fins publicitaires. Ce choix n'affecte en rien le fonctionnement de l'app.",
+      "cookies.marketingText": "Si vous acceptez ces cookies, nous mesurons l'audience du site (Google Analytics), observons les sessions pour améliorer l'ergonomie (Microsoft Clarity) et partageons des données avec Meta (Meta Pixel) à des fins publicitaires. Ce choix n'affecte en rien le fonctionnement de l'app.",
       "cookies.footnote": "Pour en savoir plus sur les cookies que nous utilisons, consultez notre",
       "cookies.linkCookies": "Politique relative aux cookies",
       "cookies.and": "et notre",
@@ -1286,7 +1286,7 @@
       "cookies.requiredText": "Diese Cookies sind unerlässlich, um relief.lu zu nutzen und die Grundfunktionen zu verwenden: angemeldet bleiben, Ihre Sprache und Position für die Sortierung nach Entfernung merken. Die App funktioniert ohne sie nicht richtig.",
       "cookies.optionalTitle": "Optionale Cookies",
       "cookies.marketingLabel": "Marketing",
-      "cookies.marketingText": "Wenn Sie diese Cookies akzeptieren, messen wir die Reichweite der Website (Google Analytics) und teilen Daten mit Meta (Meta Pixel) zu Werbezwecken. Diese Wahl hat keinen Einfluss auf die Funktion der App.",
+      "cookies.marketingText": "Wenn Sie diese Cookies akzeptieren, messen wir die Reichweite der Website (Google Analytics), werten wir Sitzungen zur Verbesserung der Nutzerfreundlichkeit aus (Microsoft Clarity) und teilen Daten mit Meta (Meta Pixel) zu Werbezwecken. Diese Wahl hat keinen Einfluss auf die Funktion der App.",
       "cookies.footnote": "Weitere Informationen zu den von uns verwendeten Cookies finden Sie in unserer",
       "cookies.linkCookies": "Cookie-Richtlinie",
       "cookies.and": "und unserer",
@@ -1401,7 +1401,7 @@
       "cookies.requiredText": "These cookies are essential to browse relief.lu and use its core features: staying signed in, remembering your language and position to sort by distance. The app won't work properly without them.",
       "cookies.optionalTitle": "Optional cookies",
       "cookies.marketingLabel": "Marketing",
-      "cookies.marketingText": "If you accept these cookies, we measure site traffic (Google Analytics) and share data with Meta (Meta Pixel) for advertising purposes. This choice has no effect on how the app works.",
+      "cookies.marketingText": "If you accept these cookies, we measure site traffic (Google Analytics), review sessions to improve usability (Microsoft Clarity), and share data with Meta (Meta Pixel) for advertising purposes. This choice has no effect on how the app works.",
       "cookies.footnote": "To learn more about the cookies we use, see our",
       "cookies.linkCookies": "Cookie Policy",
       "cookies.and": "and our",
@@ -1743,6 +1743,7 @@
     window.__analyticsLoaded = true;
     const GA_ID = 'G-3XMT3ZQVZS';
     const FB_PIXEL_ID = '2807394679624372';
+    const CLARITY_PROJECT_ID = 'zktzny9dse';
 
     const gaScript = document.createElement('script');
     gaScript.async = true;
@@ -1764,6 +1765,12 @@
     })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
     window.fbq('init', FB_PIXEL_ID);
     window.fbq('track', 'PageView');
+
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, 'clarity', 'script', CLARITY_PROJECT_ID);
   }
 
   function saveCookieChoice(marketingEnabled) {

@@ -1,8 +1,8 @@
-// Google Analytics + Meta Pixel — chargés uniquement après consentement
-// explicite (voir CookieConsent.jsx), jamais avant. Remplace ces deux IDs
-// par les vrais avant mise en production.
+// Google Analytics + Meta Pixel + Microsoft Clarity — chargés uniquement
+// après consentement explicite (voir CookieConsent.jsx), jamais avant.
 const GA_MEASUREMENT_ID = "G-3XMT3ZQVZS";
 const FB_PIXEL_ID = "2807394679624372";
+const CLARITY_PROJECT_ID = "zktzny9dse";
 
 export function loadAnalytics() {
   if (window.__analyticsLoaded) return;
@@ -38,6 +38,17 @@ export function loadAnalytics() {
   })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
   window.fbq("init", FB_PIXEL_ID);
   window.fbq("track", "PageView");
+
+  // Enregistrement de session + heatmaps — pour voir où les visiteurs
+  // décrochent réellement plutôt que de deviner par comparaison avec TGTG.
+  (function (c, l, a, r, i, t, y) {
+    c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+    t = l.createElement(r);
+    t.async = 1;
+    t.src = "https://www.clarity.ms/tag/" + i;
+    y = l.getElementsByTagName(r)[0];
+    y.parentNode.insertBefore(t, y);
+  })(window, document, "clarity", "script", CLARITY_PROJECT_ID);
 }
 
 // Ne fait rien si l'utilisateur a refusé les cookies marketing (fbq/gtag
