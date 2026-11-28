@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { publishBag, uploadBagPhoto } from "../lib/bags";
+import { publishBag, uploadBagPhoto, loadMerchantBags, cancelBag } from "../lib/bags";
 import { loadBagTemplates } from "../lib/bagTemplates";
 import { getRecentSoldCount } from "../lib/merchantStats";
 import { notifyNewBag } from "../lib/notify";
@@ -34,6 +34,26 @@ export default function AdminPublishBagModal({ merchant, onClose, onPublished })
   const [msg, setMsg] = useState(null);
   const [templates, setTemplates] = useState([]);
   const [recentSoldCount, setRecentSoldCount] = useState(0);
+  // Gère les paniers déjà publiés pour ce commerçant (annulation) — sans ça,
+  // l'admin pouvait publier mais n'avait aucune surface pour revenir dessus
+  // ensuite, faute d'accès au compte du commerçant lui-même.
+  const [merchantBags, setMerchantBags] = useState([]);
+  const [cancellingId, setCancellingId] = useState(null);
+
+  async function refreshBags() {
+    setMerchantBags(await loadMerchantBags(merchant.id));
+  }
+
+  async function handleCancel(bagId) {
+    if (!window.confirm("Annuler ce panier ?")) return;
+    setCancellingId(bagId);
+    try {
+      await cancelBag(bagId);
+      await refreshBags();
+    } finally {
+      setCancellingId(null);
+    }
+  }
   // Même pattern que LegalModal.jsx (voir .overlay.closing dans index.css).
   const [closing, setClosing] = useState(false);
   function requestClose() {
@@ -51,6 +71,7 @@ export default function AdminPublishBagModal({ merchant, onClose, onPublished })
         .then(setRecentSoldCount)
         .catch(() => {});
     }
+    refreshBags();
   }, [merchant.id]);
 
   function set(field, value) {
@@ -188,6 +209,7 @@ export default function AdminPublishBagModal({ merchant, onClose, onPublished })
       setForm(emptyForm);
       setPriceTouched(false);
       setPhoto(null);
+      await refreshBags();
       onPublished?.();
     } catch (err) {
       setMsg({ type: "error", text: getErrorMessage(err) });
@@ -309,6 +331,32 @@ export default function AdminPublishBagModal({ merchant, onClose, onPublished })
           Publier
         </button>
         {msg && <p className={msg.type === "error" ? "error-msg" : "success-msg"}>{msg.text}</p>}
+
+        <div className="divider" style={{ margin: "20px 0" }} />
+        <h3 style={{ marginBottom: 10 }}>Paniers de ce commerçant</h3>
+        {!merchantBags.length ? (
+          <p className="page-sub">Aucun panier pour l'instant.</p>
+        ) : (
+          merchantBags.map((b) => (
+            <div className="my-bag" key={b.id}>
+              <div className="info">
+                <b>{b.title}</b>
+                <span>
+                  {b.quantity_left}/{b.quantity_total} restants — {b.status}
+                </span>
+              </div>
+              {b.status !== "cancelled" && (
+                <button
+                  className="btn secondary small"
+                  onClick={() => handleCancel(b.id)}
+                  disabled={cancellingId === b.id}
+                >
+                  {cancellingId === b.id ? "…" : "Annuler"}
+                </button>
+              )}
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

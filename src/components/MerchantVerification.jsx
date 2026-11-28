@@ -117,11 +117,11 @@ export default function MerchantVerification() {
       )}
 
       {publishingFor && (
-        <AdminPublishBagModal
-          merchant={publishingFor}
-          onClose={() => setPublishingFor(null)}
-          onPublished={() => setPublishingFor(null)}
-        />
+        // Pas de fermeture automatique après publication (onPublished) —
+        // la liste des paniers déjà publiés pour ce commerçant (avec le
+        // bouton annuler) s'affiche dans cette même modale, Giovanni la
+        // ferme lui-même une fois qu'il a fini.
+        <AdminPublishBagModal merchant={publishingFor} onClose={() => setPublishingFor(null)} />
       )}
     </div>
   );
