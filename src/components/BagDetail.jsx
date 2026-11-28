@@ -7,6 +7,7 @@ import { merchantMarkerIcon } from "../lib/leafletIcon";
 import { notifyEngaged } from "./InstallPrompt.jsx";
 import { displayPriceCents } from "../lib/pricing.js";
 import { trackEvent } from "../lib/analytics";
+import { hasCashNoShowHistory } from "../lib/reservations";
 
 // Icône "Share2" de Lucide (trois points reliés) — même icône que celle
 // utilisée pour "Partager" dans tatuca, pour rester cohérent entre les apps.
@@ -28,13 +29,35 @@ function ShareIcon() {
 // "Emballages" et "Ingrédients & Allergènes" reprennent le texte générique
 // fixe de la référence — le contenu d'un panier surprise varie chaque jour,
 // donc TGTG ne demande pas au commerçant de le détailler à chaque sachet.
-export default function BagDetail({ bag, rating, isFavorite, onToggleFavorite, onBack, onReserve, onOpenMerchant, distanceKm }) {
+export default function BagDetail({ bag, user, rating, isFavorite, onToggleFavorite, onBack, onReserve, onOpenMerchant, distanceKm }) {
   const { lang, t } = useI18n();
   const merchant = bag.merchants;
   const hasDiscount = bag.original_price_cents && bag.original_price_cents > bag.price_cents;
   const soldOut = bag.status === "sold_out";
   const [scrolled, setScrolled] = useState(false);
   const [allergensOpen, setAllergensOpen] = useState(false);
+  // Quantité/prix/bouton réserver vivent directement sur la fiche (façon
+  // TGTG — voir capture du 28/11, le sélecteur et "Réserver" sont sur CET
+  // écran, pas dans une modale séparée) : ReserveModal ne sert plus qu'au
+  // disclaimer puis au paiement, voir onReserve plus bas et ses
+  // initialQty/initialPaymentChoice côté PublicView/FavoritesView.
+  const [qty, setQty] = useState(1);
+  useEffect(() => setQty(1), [bag.id]);
+  const maxQty = Math.max(1, bag.quantity_left ?? 1);
+  function changeQty(delta) {
+    setQty((q) => Math.min(maxQty, Math.max(1, q + delta)));
+  }
+  // Un seul no-show en espèces désactive l'option pour ce compte
+  // (schema-v39) — même vérification que ReserveModal.jsx, dupliquée ici
+  // puisque le choix du mode de paiement se fait maintenant à cet endroit.
+  const [cashEligible, setCashEligible] = useState(true);
+  useEffect(() => {
+    if (user && bag.merchants?.cash_enabled) {
+      hasCashNoShowHistory(user.id).then((hasNoShow) => setCashEligible(!hasNoShow));
+    } else {
+      setCashEligible(true);
+    }
+  }, [bag.id, user, bag.merchants?.cash_enabled]);
   // Même pattern que .overlay.closing (voir LegalModal.jsx / index.css) :
   // sans ce délai, onBack() démonte la page instantanément et l'animation
   // de sortie (sheet-down) n'a jamais le temps de jouer.
@@ -340,13 +363,45 @@ export default function BagDetail({ bag, rating, isFavorite, onToggleFavorite, o
           </>
         )}
         <div className="bag-detail-sticky">
+          {!soldOut && (
+            <div className="qty-stepper">
+              <button type="button" onClick={() => changeQty(-1)} disabled={qty <= 1} aria-label="-">
+                −
+              </button>
+              <span className="figures">{qty}</span>
+              <button type="button" onClick={() => changeQty(1)} disabled={qty >= maxQty} aria-label="+">
+                +
+              </button>
+            </div>
+          )}
           <span>
             {hasDiscount && <span className="price-original">{(bag.original_price_cents / 100).toFixed(2)} €</span>}
-            <span className="price">{(displayPriceCents(bag.price_cents, bag.merchants?.waive_service_fee) / 100).toFixed(2)} €</span>
+            <span className="price">
+              {((displayPriceCents(bag.price_cents, bag.merchants?.waive_service_fee) * qty) / 100).toFixed(2)} €
+            </span>
           </span>
-          <button className="btn" disabled={soldOut} onClick={() => !soldOut && onReserve(bag)}>
-            {soldOut ? t("badge.soldOut") : t("reserve")}
-          </button>
+          <div className="bag-detail-pay-actions">
+            {soldOut ? (
+              <button className="btn" disabled>
+                {t("badge.soldOut")}
+              </button>
+            ) : bag.merchants?.cash_enabled ? (
+              <>
+                <button className="btn" onClick={() => onReserve(bag, { qty, paymentChoice: "card" })}>
+                  {t("reserve.payCard")}
+                </button>
+                {cashEligible && (
+                  <button className="btn secondary" onClick={() => onReserve(bag, { qty, paymentChoice: "cash" })}>
+                    {t("reserve.payCash")}
+                  </button>
+                )}
+              </>
+            ) : (
+              <button className="btn" onClick={() => onReserve(bag, { qty, paymentChoice: "card" })}>
+                {t("reserve")}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

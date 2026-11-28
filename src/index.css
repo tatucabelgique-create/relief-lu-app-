@@ -671,7 +671,16 @@ body:has(.bag-detail) .bottom-nav { display: none; }
   background: var(--navy-2); border-top: 1px solid rgba(239,230,211,0.1);
   padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
   display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; row-gap: 10px;
 }
+/* Quand il y a un stepper de quantité EN PLUS du prix et du/des bouton(s)
+   (voir BagDetail.jsx) — 3 blocs ne tiennent plus sur une seule ligne
+   mobile comme avant (prix + 1 bouton) : le(s) bouton(s) passent sur leur
+   propre ligne pleine largeur plutôt que de se tasser. */
+.bag-detail-pay-actions {
+  display: flex; gap: 8px; flex: 1 1 100%;
+}
+.bag-detail-pay-actions .btn { flex: 1; }
 /* QR code "continuer sur mobile" — masqué sur mobile (réserver se fait sur
    place, pas besoin de rescanner son propre écran), affiché uniquement
    dans la colonne de droite au-dessus de 860px, voir plus bas. */

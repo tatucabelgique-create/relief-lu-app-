@@ -8,7 +8,7 @@ import { notifyEngaged } from "./InstallPrompt.jsx";
 import { displayPriceCents } from "../lib/pricing.js";
 import { trackEvent } from "../lib/analytics";
 
-export default function ReserveModal({ bag, user, onClose, onReserved, onOpenLegal }) {
+export default function ReserveModal({ bag, user, initialQty, initialPaymentChoice, onClose, onReserved, onOpenLegal }) {
   const { lang, t } = useI18n();
   const [qty, setQty] = useState(1);
   const [error, setError] = useState("");
@@ -56,16 +56,29 @@ export default function ReserveModal({ bag, user, onClose, onReserved, onOpenLeg
   // directement depuis la liste (sans passer par BagDetail) est au moins
   // aussi fréquent que l'ouverture du détail, donc le même signal
   // d'engagement doit s'y déclencher.
+  // initialQty/initialPaymentChoice viennent de BagDetail.jsx : la quantité
+  // et le choix carte/espèces ont déjà été faits sur la fiche elle-même
+  // (voir capture TGTG du 28/11 — stepper et "Réserver" sur l'écran détail,
+  // pas dans une modale séparée), donc on saute directement le disclaimer
+  // sans repasser par l'écran principal (qui reste nécessaire pour le
+  // chemin "réserver depuis la liste", sans détail, voir BagCard.jsx).
   useEffect(() => {
     if (bag) notifyEngaged();
-    setShowDisclaimer(false);
-    setPaymentChoice("card");
+    if (initialQty) {
+      setQty(initialQty);
+      setPaymentChoice(initialPaymentChoice === "cash" ? "cash" : "card");
+      setShowDisclaimer(true);
+    } else {
+      setQty(1);
+      setPaymentChoice("card");
+      setShowDisclaimer(false);
+    }
     setShowCashDetails(false);
     setCashPhone("");
     setCashConsent(false);
     setCashReservation(null);
     setModalClosing(false);
-  }, [bag]);
+  }, [bag, initialQty, initialPaymentChoice]);
 
   useEffect(() => {
     if (bag && user && bag.merchants?.cash_enabled) {

@@ -23,6 +23,10 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
   const { t } = useI18n();
   const [bags, setBags] = useState(null); // null = loading
   const [reserving, setReserving] = useState(null);
+  // Quantité + choix carte/espèces déjà faits sur BagDetail.jsx — null quand
+  // on réserve directement depuis la liste (BagCard), auquel cas
+  // ReserveModal affiche encore son propre écran de sélection.
+  const [reserveOptions, setReserveOptions] = useState(null);
   const [viewingDetail, setViewingDetail] = useState(null);
   const [viewingMerchant, setViewingMerchant] = useState(null);
   // Tableau, pas une simple string : Parcourir permet de cocher plusieurs
@@ -242,15 +246,17 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
       {viewingDetail && (
         <BagDetail
           bag={viewingDetail}
+          user={user}
           distanceKm={viewingDetail.distanceKm}
           rating={ratings[viewingDetail.merchant_id]}
           isFavorite={favoriteIds.has(viewingDetail.merchant_id)}
           onToggleFavorite={user ? toggleFavorite : undefined}
           onBack={() => setViewingDetail(null)}
           onOpenMerchant={setViewingMerchant}
-          onReserve={(bag) => {
+          onReserve={(bag, options) => {
             setViewingDetail(null);
             setReserving(bag);
+            setReserveOptions(options || null);
           }}
         />
       )}
@@ -267,7 +273,15 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
           }}
         />
       )}
-      <ReserveModal bag={reserving} user={user} onClose={() => setReserving(null)} onReserved={refresh} onOpenLegal={onOpenLegal} />
+      <ReserveModal
+        bag={reserving}
+        user={user}
+        initialQty={reserveOptions?.qty}
+        initialPaymentChoice={reserveOptions?.paymentChoice}
+        onClose={() => setReserving(null)}
+        onReserved={refresh}
+        onOpenLegal={onOpenLegal}
+      />
       {showCategoryPicker && (
         <CategoryPicker categories={categories} setCategories={setCategories} onClose={() => setShowCategoryPicker(false)} />
       )}
@@ -346,7 +360,10 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
               <BagCard
                 key={bag.id}
                 bag={bag}
-                onReserve={setReserving}
+                onReserve={(bag) => {
+                  setReserving(bag);
+                  setReserveOptions(null);
+                }}
                 onOpenDetail={setViewingDetail}
                 distanceKm={bag.distanceKm}
                 onToggleFavorite={user ? toggleFavorite : undefined}
@@ -429,7 +446,10 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
               <div className="carousel-card" key={bag.id}>
                 <BagCard
                   bag={bag}
-                  onReserve={setReserving}
+                  onReserve={(bag) => {
+                  setReserving(bag);
+                  setReserveOptions(null);
+                }}
                   onOpenDetail={setViewingDetail}
                   distanceKm={bag.distanceKm}
                   onToggleFavorite={user ? toggleFavorite : undefined}
@@ -450,7 +470,10 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
               <div className="carousel-card" key={bag.id}>
                 <BagCard
                   bag={bag}
-                  onReserve={setReserving}
+                  onReserve={(bag) => {
+                  setReserving(bag);
+                  setReserveOptions(null);
+                }}
                   onOpenDetail={setViewingDetail}
                   distanceKm={bag.distanceKm}
                   onToggleFavorite={user ? toggleFavorite : undefined}
@@ -475,7 +498,10 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
               <BagCard
                 key={bag.id}
                 bag={bag}
-                onReserve={setReserving}
+                onReserve={(bag) => {
+                  setReserving(bag);
+                  setReserveOptions(null);
+                }}
                 onOpenDetail={setViewingDetail}
                 distanceKm={bag.distanceKm}
                 onToggleFavorite={user ? toggleFavorite : undefined}

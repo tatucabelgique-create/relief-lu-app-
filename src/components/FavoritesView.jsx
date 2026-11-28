@@ -15,6 +15,7 @@ export default function FavoritesView({ user }) {
   const { t } = useI18n();
   const [bags, setBags] = useState(null);
   const [reserving, setReserving] = useState(null);
+  const [reserveOptions, setReserveOptions] = useState(null);
   const [viewingDetail, setViewingDetail] = useState(null);
   const [viewingMerchant, setViewingMerchant] = useState(null);
   const { favoriteIds, toggleFavorite } = useFavorites(user);
@@ -56,7 +57,10 @@ export default function FavoritesView({ user }) {
               <BagCard
                 key={bag.id}
                 bag={bag}
-                onReserve={setReserving}
+                onReserve={(bag) => {
+                  setReserving(bag);
+                  setReserveOptions(null);
+                }}
                 onOpenDetail={setViewingDetail}
                 onToggleFavorite={toggleFavorite}
                 isFavorite={favoriteIds.has(bag.merchant_id)}
@@ -69,13 +73,15 @@ export default function FavoritesView({ user }) {
       {viewingDetail && (
         <BagDetail
           bag={viewingDetail}
+          user={user}
           isFavorite={favoriteIds.has(viewingDetail.merchant_id)}
           onToggleFavorite={toggleFavorite}
           onBack={() => setViewingDetail(null)}
           onOpenMerchant={setViewingMerchant}
-          onReserve={(bag) => {
+          onReserve={(bag, options) => {
             setViewingDetail(null);
             setReserving(bag);
+            setReserveOptions(options || null);
           }}
         />
       )}
@@ -90,7 +96,14 @@ export default function FavoritesView({ user }) {
           }}
         />
       )}
-      <ReserveModal bag={reserving} user={user} onClose={() => setReserving(null)} onReserved={refresh} />
+      <ReserveModal
+        bag={reserving}
+        user={user}
+        initialQty={reserveOptions?.qty}
+        initialPaymentChoice={reserveOptions?.paymentChoice}
+        onClose={() => setReserving(null)}
+        onReserved={refresh}
+      />
     </div>
   );
 }
