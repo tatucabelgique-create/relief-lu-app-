@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { listMerchants, setMerchantVerified } from "../lib/merchants";
 import EditMerchantModal from "./EditMerchantModal.jsx";
+import AdminPublishBagModal from "./AdminPublishBagModal.jsx";
 
 export default function MerchantVerification() {
   const [merchants, setMerchants] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(null);
+  const [publishingFor, setPublishingFor] = useState(null);
 
   async function refresh() {
     try {
@@ -94,6 +96,9 @@ export default function MerchantVerification() {
             <button className="btn secondary small" onClick={() => setEditing(m)}>
               Modifier
             </button>
+            <button className="btn secondary small" onClick={() => setPublishingFor(m)}>
+              Publier un panier
+            </button>
           </div>
         </div>
       ))}
@@ -108,6 +113,14 @@ export default function MerchantVerification() {
             setEditing(null);
             refresh();
           }}
+        />
+      )}
+
+      {publishingFor && (
+        <AdminPublishBagModal
+          merchant={publishingFor}
+          onClose={() => setPublishingFor(null)}
+          onPublished={() => setPublishingFor(null)}
         />
       )}
     </div>
