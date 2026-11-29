@@ -26,9 +26,14 @@ export function consumePendingView() {
 
 // Selon la forme exacte de l'erreur renvoyée (ex: le champ est "msg" et pas
 // "message" sur certaines réponses 500 de Supabase Auth), err.message peut
-// être vide — sans ça, l'UI affichait littéralement "{}" à l'utilisateur.
+// être vide — mais le vrai souci repéré en audit (2026-11-29) : sur certaines
+// erreurs réseau/auth, le client supabase-js lui-même fournit un message déjà
+// "valide" au sens JS (non vide, non undefined) mais inexploitable — la
+// chaîne littérale "{}" (ou "[object Object]") — donc le garde-fou ci-dessus
+// seul ne suffisait pas, il laissait passer "{}" tel quel à l'utilisateur.
 export function getErrorMessage(err, fallback = "Une erreur est survenue, réessaie dans un instant.") {
-  return err?.message || err?.msg || err?.error_description || fallback;
+  const msg = err?.message || err?.msg || err?.error_description;
+  return msg && msg !== "{}" && msg !== "[object Object]" ? msg : fallback;
 }
 
 // Alternative au clic sur le lien : saisir le code reçu par email. Utile en
