@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import "./lib/leafletIcon";
 import "./index.css";
 import App from "./App.jsx";
+import ErrorBoundary from "./components/ErrorBoundary.jsx";
 
 // Bannière "Mise à jour disponible" façon tatuca : jamais de rechargement
 // silencieux ni besoin de désinstaller/réinstaller l'app — on prévient
@@ -102,7 +103,9 @@ function UpdatePrompt() {
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
     <UpdatePrompt />
   </StrictMode>
 );

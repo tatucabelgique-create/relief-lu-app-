@@ -387,6 +387,22 @@
   .cookie-toggle-knob{position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform 0.15s ease;}
   .cookie-toggle.on .cookie-toggle-knob{transform:translateX(18px);}
   .cookie-section-text{font-size:13px; color:var(--paper-dim); line-height:1.5; margin:0;}
+
+  /* Remplace la bulle flottante par défaut de Tawk.to (qui s'affiche dès que
+     son script est chargé, donc dès la page vue si on la laissait charger
+     au démarrage) par un point d'entrée explicite : le script Tawk.to n'est
+     chargé qu'au premier clic ici (voir __loadTawkChat plus bas), jamais
+     avant — cohérent avec le texte de la politique de confidentialité qui
+     dit déjà "cookies Tawk.to déposés seulement si vous nous contactez via
+     la bulle de discussion". */
+  .chat-fab{
+    position:fixed; right:16px; bottom:16px; z-index:70;
+    width:52px; height:52px; border-radius:50%; border:none; cursor:pointer;
+    background:var(--honey); color:var(--navy);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 20px rgba(0,0,0,0.3);
+  }
+  .chat-fab:hover{background:#f0b862;}
   .cookie-modal-footnote{font-size:12px; color:var(--paper-dim); line-height:1.5; margin:18px 0 0;}
   .cookie-modal-footnote a{color:var(--honey); text-decoration:underline;}
   .cookie-modal-actions{display:flex; gap:10px; margin-top:18px;}
@@ -1040,6 +1056,10 @@
       </div>
     </footer>
   </div>
+
+  <button type="button" class="chat-fab" id="chat-fab" aria-label="Discuter avec nous">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4V5z" stroke-linejoin="round"/></svg>
+  </button>
 
   <div class="cookie-overlay" id="cookie-overlay">
     <div class="cookie-modal">
@@ -1798,15 +1818,30 @@
 </script>
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
-var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-(function(){
-var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+var Tawk_API=Tawk_API||{};
+// Chargé uniquement au premier clic sur le bouton de chat (#chat-fab),
+// jamais au chargement de la page — voir le commentaire sur .chat-fab plus
+// haut. onLoad ouvre directement le chat : le clic qui a déclenché le
+// chargement doit aboutir à un chat ouvert, pas juste à une bulle fermée.
+window.__loadTawkChat = function () {
+  if (window.__tawkLoading) return;
+  window.__tawkLoading = true;
+  Tawk_API.onLoad = function () { Tawk_API.maximize(); };
+  var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
 s1.async=true;
 s1.src='https://embed.tawk.to/6a8ea330dcccab344b66e1d7/1k0uiqtmr';
 s1.charset='UTF-8';
 s1.setAttribute('crossorigin','*');
 s0.parentNode.insertBefore(s1,s0);
-})();
+};
+
+document.getElementById('chat-fab').addEventListener('click', function () {
+  if (window.Tawk_API && window.Tawk_API.toggle) {
+    window.Tawk_API.toggle();
+  } else {
+    window.__loadTawkChat();
+  }
+});
 </script>
 <!--End of Tawk.to Script-->
 </body>

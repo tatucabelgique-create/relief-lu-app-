@@ -1,3 +1,4 @@
+// @ts-check — typage JS allégé (voir audit sécurité 2026-11-29, pas de TypeScript sur ce projet) : purement informatif pour l'éditeur, n'affecte ni le build Vite ni le comportement.
 import { supabase } from "./supabase";
 
 // La vue (public/merchant/account/favorites) n'est jamais reflétée dans l'URL

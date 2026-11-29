@@ -45,11 +45,16 @@ const icons = {
   ),
 };
 
-// Ouvre le widget Tawk.to (bulle flottante masquée, voir app.html) —
-// window.Tawk_API peut ne pas encore exister au tout premier rendu, le
-// script se charge de façon asynchrone.
+// Ouvre le widget Tawk.to. Le script n'est jamais chargé au démarrage de
+// l'app (voir app.html) — seul ce premier clic le charge (__loadTawkChat,
+// qui ouvre directement le chat une fois prêt) ; les clics suivants
+// basculent juste le widget déjà en place.
 function openChat() {
-  window.Tawk_API?.toggle?.();
+  if (window.Tawk_API?.toggle) {
+    window.Tawk_API.toggle();
+  } else {
+    window.__loadTawkChat?.();
+  }
 }
 
 export default function BottomNav({ view, onNavigate }) {
