@@ -17,6 +17,15 @@
 <link rel="manifest" href="%BASE_URL%manifest.json">
 <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png">
 <link rel="icon" href="%BASE_URL%icon-192.png">
+<!-- Préchargement des polices (même URL que l'@import dans index.css,
+     retiré de là pour éviter un double chargement) — un <link> dans le
+     <head> est découvert par le navigateur bien plus tôt qu'un @import CSS,
+     ce qui réduit la fenêtre où le texte s'affiche dans la police de repli
+     avant de basculer sur la vraie police (source de CLS, voir l'audit
+     performance Clarity du 2026-11-29). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,560;9..144,680&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 </head>
 <body>
   <div id="root"></div>

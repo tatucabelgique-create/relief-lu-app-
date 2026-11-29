@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,560;9..144,680&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+/* Police chargée depuis app.html (<link> dans le <head>, pas un @import ici)
+   — voir le commentaire dans app.html pour pourquoi. */
 
 :root {
   --navy: #16232C;
