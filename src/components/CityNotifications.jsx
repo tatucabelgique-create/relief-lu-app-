@@ -1,16 +1,22 @@
 import { useEffect, useState } from "react";
 import { useI18n } from "../lib/i18n.jsx";
-import { LUXEMBOURG_CITIES } from "../lib/cities";
+import CityAutocomplete from "./CityAutocomplete.jsx";
 import { getCitySubscriptions, subscribeToCity, unsubscribeFromCity } from "../lib/cityNotifications";
 import { isPushSupported } from "../lib/push";
 
 // Complète les favoris (liés à un commerçant précis déjà connu) : ici, on
 // s'abonne à une ville entière pour être alerté dès qu'un panier y est
 // publié, même par un commerçant qu'on ne suit pas encore.
+//
+// N'affiche plus qu'une recherche + les pastilles des villes DÉJÀ suivies —
+// avant le passage à la liste complète des 532 localités (voir
+// src/lib/cities.js), ce composant affichait une pastille par ville
+// disponible d'un coup : un mur de 532 boutons, plus du tout utilisable.
 export default function CityNotifications({ user }) {
   const { t } = useI18n();
   const [cities, setCities] = useState(null);
   const [pending, setPending] = useState(null);
+  const [addValue, setAddValue] = useState("");
 
   useEffect(() => {
     if (!user) return;
@@ -42,25 +48,41 @@ export default function CityNotifications({ user }) {
   return (
     <div style={{ marginBottom: 20 }}>
       <p className="page-sub" style={{ marginBottom: 10 }}>{t("cityNotif.hint")}</p>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-        {LUXEMBOURG_CITIES.map((city) => (
-          <button
-            key={city}
-            className={`pill-base chip-pill-outline${cities.has(city) ? " active" : ""}`}
-            style={{
-              cursor: "pointer",
-              border: "1px solid rgba(239,230,211,0.3)",
-              background: cities.has(city) ? "var(--honey)" : "transparent",
-              color: cities.has(city) ? "var(--navy)" : "var(--paper)",
-              opacity: pending === city ? 0.6 : 1,
-            }}
-            disabled={pending === city}
-            onClick={() => toggle(city)}
-          >
-            {city}
-          </button>
-        ))}
-      </div>
+      <CityAutocomplete
+        value={addValue}
+        onChange={(city) => {
+          setAddValue("");
+          // Une ville déjà suivie qu'on re-sélectionne ne doit pas repartir
+          // un appel d'abonnement en double.
+          if (city && !cities.has(city)) toggle(city);
+        }}
+        placeholder={t("cityNotif.addPlaceholder")}
+      />
+      {cities.size > 0 && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+          {[...cities].sort().map((city) => (
+            <button
+              key={city}
+              className="pill-base chip-pill-outline active"
+              style={{
+                cursor: "pointer",
+                border: "1px solid rgba(239,230,211,0.3)",
+                background: "var(--honey)",
+                color: "var(--navy)",
+                opacity: pending === city ? 0.6 : 1,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+              }}
+              disabled={pending === city}
+              onClick={() => toggle(city)}
+              aria-label={`${t("cityNotif.remove")} ${city}`}
+            >
+              {city} ✕
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

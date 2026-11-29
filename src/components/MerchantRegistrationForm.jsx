@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useI18n } from "../lib/i18n.jsx";
 import { updateMerchantProfile } from "../lib/merchants";
 import { geocodeAddress } from "../lib/geolocation";
-import { LUXEMBOURG_CITIES } from "../lib/cities";
+import CityAutocomplete from "./CityAutocomplete.jsx";
 
 export default function MerchantRegistrationForm({ user, merchant, onDone }) {
   const { t } = useI18n();
@@ -89,14 +89,8 @@ export default function MerchantRegistrationForm({ user, merchant, onDone }) {
         </div>
         <div className="field">
           <label>{t("merchant.reg.city")}</label>
-          <select value={form.city} onChange={(e) => set("city", e.target.value)}>
-            <option value="">{t("merchant.reg.cityPlaceholder")}</option>
-            {LUXEMBOURG_CITIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <CityAutocomplete value={form.city} onChange={(c) => set("city", c)} placeholder={t("merchant.reg.cityPlaceholder")} />
+          {form.city.trim() === "" && <span className="field-hint">{t("merchant.reg.cityHint")}</span>}
         </div>
       </div>
       <div className="two-col">
