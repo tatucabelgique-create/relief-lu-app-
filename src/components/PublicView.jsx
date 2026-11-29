@@ -521,7 +521,7 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
                 puisqu'un commerçant sans panier n'a pas encore de catégorie
                 à filtrer. */}
             {newMerchants.map((m) => (
-              <MerchantPlaceholderCard key={m.id} merchant={m} />
+              <MerchantPlaceholderCard key={m.id} merchant={m} onOpen={setViewingMerchant} />
             ))}
           </>
         )}

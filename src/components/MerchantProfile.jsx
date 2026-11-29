@@ -63,7 +63,45 @@ export default function MerchantProfile({ merchant, bags, rating, distanceKm, on
         <div className="divider" />
         <h2>{t("merchantProfile.activeBags")}</h2>
         {!bags.length ? (
-          <p className="page-sub">{t("merchantProfile.noBags")}</p>
+          merchant.lastBag ? (
+            // Façon TGTG (capture fournie le 2026-11-29) : montre le dernier
+            // panier publié par ce commerçant, grisé, plutôt qu'un simple
+            // texte "aucun panier" — donne un vrai aperçu de ce qu'il
+            // propose d'habitude. Voir merchant.lastBag dans bags.js
+            // (loadMerchantsWithoutActiveBag) et MerchantPlaceholderCard.jsx
+            // pour le même traitement sur la carte liste.
+            <div className="card card-placeholder" style={{ cursor: "default" }}>
+              <div
+                className="thumb"
+                style={
+                  merchant.lastBag.image_url
+                    ? { backgroundImage: `url('${merchant.lastBag.image_url}')` }
+                    : merchant.banner_url
+                    ? { backgroundImage: `url('${merchant.banner_url}')` }
+                    : undefined
+                }
+              >
+                {!merchant.lastBag.image_url && !merchant.banner_url && "🥡"}
+                <div className="pill-base badge-availability badge-sold-out">{t("public.comingSoon")}</div>
+              </div>
+              <div className="body">
+                <h3>{merchant.lastBag.title}</h3>
+                <div className="row" style={{ marginTop: 10 }}>
+                  <span>
+                    {merchant.lastBag.original_price_cents && merchant.lastBag.original_price_cents > merchant.lastBag.price_cents && (
+                      <span className="price-original">{(merchant.lastBag.original_price_cents / 100).toFixed(2)} €</span>
+                    )}
+                    <span className="price">{(merchant.lastBag.price_cents / 100).toFixed(2)} €</span>
+                  </span>
+                  <button className="btn small" disabled>
+                    {t("public.checkLater")}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <p className="page-sub">{t("merchantProfile.noBags")}</p>
+          )
         ) : (
           <div className="merchant-bag-list">
             {bags.map((bag) => (

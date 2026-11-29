@@ -17,7 +17,7 @@ export async function loadMerchantsWithoutActiveBag() {
   // devenait invisible sans faire défiler le carousel jusqu'au bout.
   const { data: merchants, error: merchErr } = await supabase
     .from("merchants")
-    .select("id, business_name, city, logo_url")
+    .select("id, business_name, city, logo_url, banner_url")
     .eq("verified", true)
     .order("created_at", { ascending: false });
   if (merchErr) throw merchErr;
@@ -32,7 +32,27 @@ export async function loadMerchantsWithoutActiveBag() {
   if (bagErr) throw bagErr;
   const withActiveBag = new Set((activeBagRows ?? []).map((b) => b.merchant_id));
 
-  return merchants.filter((m) => !withActiveBag.has(m.id));
+  const withoutActive = merchants.filter((m) => !withActiveBag.has(m.id));
+  if (!withoutActive.length) return withoutActive;
+
+  // Dernier panier publié (peu importe son statut — expiré, épuisé...) pour
+  // chaque commerçant sans panier actif, façon TGTG : la carte grisée
+  // affiche une vraie photo/un vrai prix plutôt qu'un simple logo, pour
+  // donner un aperçu concret de ce que ce commerçant propose d'habitude.
+  const { data: pastBags, error: pastErr } = await supabase
+    .from("bags")
+    .select("merchant_id, title, price_cents, original_price_cents, image_url")
+    .in("merchant_id", withoutActive.map((m) => m.id))
+    .order("created_at", { ascending: false });
+  if (pastErr) throw pastErr;
+  // Déjà trié du plus récent au plus ancien — le premier panier rencontré
+  // pour un merchant_id donné est donc forcément le plus récent.
+  const lastBagByMerchant = new Map();
+  for (const b of pastBags ?? []) {
+    if (!lastBagByMerchant.has(b.merchant_id)) lastBagByMerchant.set(b.merchant_id, b);
+  }
+
+  return withoutActive.map((m) => ({ ...m, lastBag: lastBagByMerchant.get(m.id) ?? null }));
 }
 
 export async function loadActiveBags() {
