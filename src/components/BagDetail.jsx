@@ -9,6 +9,7 @@ import { displayPriceCents } from "../lib/pricing.js";
 import { trackEvent } from "../lib/analytics";
 import { hasCashNoShowHistory } from "../lib/reservations";
 import { arePaymentsLive } from "../lib/payments";
+import { useBackClose } from "../lib/useBackClose";
 
 // Icône "Share2" de Lucide (trois points reliés) — même icône que celle
 // utilisée pour "Partager" dans tatuca, pour rester cohérent entre les apps.
@@ -74,11 +75,18 @@ export default function BagDetail({ bag, user, rating, isFavorite, onToggleFavor
   // sans ce délai, onBack() démonte la page instantanément et l'animation
   // de sortie (sheet-down) n'a jamais le temps de jouer.
   const [closing, setClosing] = useState(false);
-  function requestBack() {
+  // L'animation doit jouer qu'on ferme via le bouton visible OU via le
+  // geste/bouton "retour" natif du téléphone (PWA) — donc c'est CETTE
+  // fonction, pas un onBack direct, qui est branchée sur useBackClose.
+  // Voir useBackClose.js : requestBack ci-dessous passe par
+  // history.back(), qui déclenche le même popstate que le geste natif,
+  // donc les deux déclencheurs retombent sur exactement ce même chemin.
+  function animatedClose() {
     if (closing) return;
     setClosing(true);
     setTimeout(onBack, 220);
   }
+  const requestBack = useBackClose(animatedClose);
   // QR code affiché uniquement sur grand écran (voir .bag-detail-side dans
   // index.css) — façon TGTG, pour qu'un visiteur sur ordinateur puisse
   // continuer sur son téléphone plutôt que de réserver depuis le web. Même

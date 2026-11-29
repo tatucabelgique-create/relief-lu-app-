@@ -2,12 +2,16 @@ import { MapContainer, TileLayer, Marker } from "react-leaflet";
 import { useI18n } from "../lib/i18n.jsx";
 import { formatPickupWindow } from "./BagCard.jsx";
 import { merchantMarkerIcon } from "../lib/leafletIcon";
+import { useBackClose } from "../lib/useBackClose";
 
 // Page profil commerçant façon TGTG, atteinte en tapant l'adresse depuis la
 // fiche sachet — regroupe adresse/carte (retirées de BagDetail pour éviter
 // le doublon) et la liste des autres paniers actifs de ce commerçant.
 export default function MerchantProfile({ merchant, bags, rating, distanceKm, onBack, onOpenBag }) {
   const { lang, t } = useI18n();
+  // Avant un hook conditionnel plus bas (if !merchant return null) —
+  // toujours appelé, voir useBackClose.js pour pourquoi (retour natif PWA).
+  const requestBack = useBackClose(onBack);
   if (!merchant) return null;
 
   const address = [merchant.address, [merchant.postal_code, merchant.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
@@ -17,7 +21,7 @@ export default function MerchantProfile({ merchant, bags, rating, distanceKm, on
   return (
     <div className="bag-detail">
       <div className="bag-detail-compact-header visible">
-        <button className="icon-circle" onClick={onBack} aria-label="back">
+        <button className="icon-circle" onClick={requestBack} aria-label="back">
           ←
         </button>
         <b>{merchant.business_name}</b>
