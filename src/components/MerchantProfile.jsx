@@ -19,8 +19,8 @@ export default function MerchantProfile({ merchant, bags, rating, distanceKm, on
   const directionsUrl = hasCoords ? `https://www.google.com/maps/dir/?api=1&destination=${merchant.lat},${merchant.lng}` : null;
 
   return (
-    <div className="bag-detail">
-      <div className="bag-detail-compact-header visible">
+    <div className="merchant-profile">
+      <div className="merchant-profile-header">
         <button className="icon-circle" onClick={requestBack} aria-label="back">
           ←
         </button>

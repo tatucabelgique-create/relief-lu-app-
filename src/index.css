@@ -459,7 +459,7 @@ h1.page-title {
 .cookie-fab:hover, .cookie-fab:focus-visible, .cookie-fab:active {
   transform: scale(1) translateX(0); opacity: 1;
 }
-body:has(.bag-detail) .cookie-fab { display: none; }
+body:has(.bag-detail) .cookie-fab, body:has(.merchant-profile) .cookie-fab { display: none; }
 .bottom-nav-item {
   flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
   background: none; border: none; color: var(--paper-dim);
@@ -511,16 +511,16 @@ body { padding-bottom: 78px; }
    exact, on masque la bottom-nav directement tant que la fiche est
    ouverte — c'est de toute façon l'intention (un plein-écran ne doit rien
    laisser voir derrière lui, sur aucune taille d'écran). */
-body:has(.bag-detail) .bottom-nav { display: none; }
+body:has(.bag-detail) .bottom-nav, body:has(.merchant-profile) .bottom-nav { display: none; }
 
-.bag-detail {
+.bag-detail, .merchant-profile {
   position: fixed; inset: 0; z-index: 60; background: var(--navy);
   overflow-y: auto; padding-bottom: 90px;
   animation: sheet-up 0.25s ease-out;
 }
 /* Même traitement que .overlay.closing : laisse glisser vers le bas avant
-   le vrai démontage (voir requestBack() dans BagDetail.jsx). */
-.bag-detail.closing { animation: sheet-down 0.22s ease forwards; }
+   le vrai démontage (voir requestBack() dans BagDetail.jsx / MerchantProfile.jsx). */
+.bag-detail.closing, .merchant-profile.closing { animation: sheet-down 0.22s ease forwards; }
 .bag-detail-hero {
   height: 260px; background: var(--navy-3) center/cover no-repeat; position: relative;
   display: flex; flex-direction: column; justify-content: space-between; padding: 16px;
@@ -559,6 +559,20 @@ body:has(.bag-detail) .bottom-nav { display: none; }
 .bag-detail-compact-header.visible { transform: translateY(0); }
 .bag-detail-compact-header b { font-family: 'Fraunces', serif; font-size: 16px; font-weight: 560; }
 .bag-detail-compact-header .icon-circle { background: var(--navy-3); }
+
+/* En-tête de .merchant-profile : classe distincte de .bag-detail-compact-header
+   (qui est masquée en desktop dans la media query 860px plus bas, pensée
+   pour BagDetail où le hero affiche déjà le nom du commerçant en permanence).
+   MerchantProfile n'a pas de hero équivalent — son en-tête doit donc rester
+   visible à toutes les tailles d'écran, PWA et web confondus, d'où ces
+   règles séparées plutôt qu'un simple partage de classe. */
+.merchant-profile-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 62;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--navy-2); padding: 10px 14px; border-bottom: 1px solid rgba(239,230,211,0.1);
+}
+.merchant-profile-header b { font-family: 'Fraunces', serif; font-size: 16px; font-weight: 560; }
+.merchant-profile-header .icon-circle { background: var(--navy-3); }
 
 .bag-detail-body { padding: 20px 20px 0; }
 .bag-detail-body h1 { font-family: 'Fraunces', serif; font-weight: 560; font-size: 24px; margin: 0 0 8px; }
@@ -737,6 +751,19 @@ body:has(.bag-detail) .bottom-nav { display: none; }
     flex-direction: column; align-items: stretch; gap: 12px; padding: 20px;
   }
   .bag-detail-sticky .btn { width: 100%; }
+}
+
+/* .merchant-profile n'a ni hero, ni panneau latéral (pas de QR/prix/bouton
+   réserver) — contrairement à .bag-detail, elle reste en bloc simple centré
+   sur grand écran plutôt que de reprendre la grille 2 colonnes pensée pour
+   BagDetail (d'où le bug du 2026-11-29 : la fiche commerçant héritait de
+   cette grille via la classe .bag-detail partagée et se retrouvait coincée
+   dans la colonne de gauche, en-tête compris). */
+@media (min-width: 860px) {
+  .merchant-profile-header { padding: 14px 24px; }
+  .merchant-profile > .bag-detail-body {
+    max-width: 640px; margin: 0 auto; padding-left: 24px; padding-right: 24px;
+  }
 }
 
 .cookie-banner {
