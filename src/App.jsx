@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { LangProvider } from "./lib/i18n.jsx";
 import { getCurrentUser, onAuthChange, consumePendingView, applySessionFromUrlHash } from "./lib/auth";
 import { trackEvent } from "./lib/analytics";
@@ -6,15 +6,23 @@ import { getMerchantOrNull, isRegistrationComplete } from "./lib/merchants";
 import Header from "./components/Header.jsx";
 import BottomNav from "./components/BottomNav.jsx";
 import PublicView from "./components/PublicView.jsx";
-import MerchantView from "./components/MerchantView.jsx";
 import AccountView from "./components/AccountView.jsx";
 import FavoritesView from "./components/FavoritesView.jsx";
-import LegalModal from "./components/LegalModal.jsx";
 import PaymentResult from "./components/PaymentResult.jsx";
 import CookieConsent, { reopenCookieConsent } from "./components/CookieConsent.jsx";
 import InstallPrompt from "./components/InstallPrompt.jsx";
 import SocialLinks from "./components/SocialLinks.jsx";
-import AdminView from "./components/AdminView.jsx";
+
+// Chargés à la demande plutôt qu'au premier affichage — espace commerçant,
+// panneau admin et CGU (à eux seuls 68 Ko, voir LegalModal.jsx) ne servent
+// jamais à un client qui ne fait que parcourir les paniers, mais gonflaient
+// jusqu'ici le même bundle que tout le monde doit télécharger et analyser
+// dès l'ouverture de l'app (820 Ko au build, INP pénalisé — voir l'audit
+// Clarity du 2026-11-29). Chacun ne se charge que la première fois qu'il
+// est réellement affiché.
+const MerchantView = lazy(() => import("./components/MerchantView.jsx"));
+const AdminView = lazy(() => import("./components/AdminView.jsx"));
+const LegalModal = lazy(() => import("./components/LegalModal.jsx"));
 
 export default function App() {
   const [view, setView] = useState("public");
@@ -172,11 +180,17 @@ export default function App() {
           />
         )}
         {view === "merchant" && (
-          <MerchantView user={user} merchant={merchant} onMerchantChanged={() => refreshMerchant(user.id)} onOpenLegal={setLegalModal} />
+          <Suspense fallback={<p className="page-sub">…</p>}>
+            <MerchantView user={user} merchant={merchant} onMerchantChanged={() => refreshMerchant(user.id)} onOpenLegal={setLegalModal} />
+          </Suspense>
         )}
         {view === "account" && <AccountView user={user} />}
         {view === "favorites" && <FavoritesView user={user} />}
-        {view === "admin" && <AdminView user={user} />}
+        {view === "admin" && (
+          <Suspense fallback={<p className="page-sub">…</p>}>
+            <AdminView user={user} />
+          </Suspense>
+        )}
 
         <footer style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16, padding: "30px 0" }}>
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 13, opacity: 0.7 }}>
@@ -223,6 +237,7 @@ export default function App() {
       <InstallPrompt />
 
       {legalModal && (
+        <Suspense fallback={null}>
         <LegalModal
           type={legalModal}
           onClose={() => {
@@ -235,6 +250,7 @@ export default function App() {
             window.history.replaceState({}, "", url);
           }}
         />
+        </Suspense>
       )}
     </LangProvider>
   );

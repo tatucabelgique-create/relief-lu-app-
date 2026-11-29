@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { useI18n } from "../lib/i18n.jsx";
 import { loadActiveBags } from "../lib/bags";
 import { useFavorites } from "../lib/favorites";
 import BagCard from "./BagCard.jsx";
-import BagDetail from "./BagDetail.jsx";
+// Chargé à la demande — voir le même commentaire dans PublicView.jsx.
+const BagDetail = lazy(() => import("./BagDetail.jsx"));
 import MerchantProfile from "./MerchantProfile.jsx";
 import ReserveModal from "./ReserveModal.jsx";
 import AuthPrompt from "./AuthPrompt.jsx";
@@ -71,19 +72,21 @@ export default function FavoritesView({ user }) {
         </>
       )}
       {viewingDetail && (
-        <BagDetail
-          bag={viewingDetail}
-          user={user}
-          isFavorite={favoriteIds.has(viewingDetail.merchant_id)}
-          onToggleFavorite={toggleFavorite}
-          onBack={() => setViewingDetail(null)}
-          onOpenMerchant={setViewingMerchant}
-          onReserve={(bag, options) => {
-            setViewingDetail(null);
-            setReserving(bag);
-            setReserveOptions(options || null);
-          }}
-        />
+        <Suspense fallback={null}>
+          <BagDetail
+            bag={viewingDetail}
+            user={user}
+            isFavorite={favoriteIds.has(viewingDetail.merchant_id)}
+            onToggleFavorite={toggleFavorite}
+            onBack={() => setViewingDetail(null)}
+            onOpenMerchant={setViewingMerchant}
+            onReserve={(bag, options) => {
+              setViewingDetail(null);
+              setReserving(bag);
+              setReserveOptions(options || null);
+            }}
+          />
+        </Suspense>
       )}
       {viewingMerchant && (
         <MerchantProfile

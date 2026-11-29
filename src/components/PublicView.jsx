@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "../lib/i18n.jsx";
 import { supabase } from "../lib/supabase";
@@ -9,7 +9,10 @@ import { useFavorites } from "../lib/favorites";
 import { getMerchantRatings } from "../lib/reviews";
 import BagCard, { isToday, isTomorrow } from "./BagCard.jsx";
 import MerchantPlaceholderCard from "./MerchantPlaceholderCard.jsx";
-import BagDetail from "./BagDetail.jsx";
+// Chargé à la demande — embarque Leaflet et la génération de QR code,
+// inutiles tant qu'aucune fiche sachet n'est ouverte (voir l'audit
+// performance Clarity du 2026-11-29 : gros bundle initial, INP pénalisé).
+const BagDetail = lazy(() => import("./BagDetail.jsx"));
 import MerchantProfile from "./MerchantProfile.jsx";
 import ReserveModal from "./ReserveModal.jsx";
 import CategoryIconRow from "./CategoryIconRow.jsx";
@@ -244,21 +247,23 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
   const modals = (
     <>
       {viewingDetail && (
-        <BagDetail
-          bag={viewingDetail}
-          user={user}
-          distanceKm={viewingDetail.distanceKm}
-          rating={ratings[viewingDetail.merchant_id]}
-          isFavorite={favoriteIds.has(viewingDetail.merchant_id)}
-          onToggleFavorite={user ? toggleFavorite : undefined}
-          onBack={() => setViewingDetail(null)}
-          onOpenMerchant={setViewingMerchant}
-          onReserve={(bag, options) => {
-            setViewingDetail(null);
-            setReserving(bag);
-            setReserveOptions(options || null);
-          }}
-        />
+        <Suspense fallback={null}>
+          <BagDetail
+            bag={viewingDetail}
+            user={user}
+            distanceKm={viewingDetail.distanceKm}
+            rating={ratings[viewingDetail.merchant_id]}
+            isFavorite={favoriteIds.has(viewingDetail.merchant_id)}
+            onToggleFavorite={user ? toggleFavorite : undefined}
+            onBack={() => setViewingDetail(null)}
+            onOpenMerchant={setViewingMerchant}
+            onReserve={(bag, options) => {
+              setViewingDetail(null);
+              setReserving(bag);
+              setReserveOptions(options || null);
+            }}
+          />
+        </Suspense>
       )}
       {viewingMerchant && (
         <MerchantProfile
