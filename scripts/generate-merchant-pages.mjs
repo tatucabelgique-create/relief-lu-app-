@@ -50,6 +50,54 @@ function formatPrice(cents) {
   return `${(cents / 100).toFixed(2).replace(".", ",")} €`;
 }
 
+function formatNumber(n) {
+  return new Intl.NumberFormat("fr-FR").format(n);
+}
+
+// Derive un nom d'affichage lisible depuis le slug admin (ex. "golden-bean"
+// -> "Golden Bean") plutot que d'ajouter une colonne brand_name separee --
+// l'admin choisit deja le slug (schema-v43), autant qu'il lui suffise aussi
+// pour l'affichage. Suffisant pour des noms propres simples comme
+// "Golden Bean" ou "Paul" ; a revoir si un nom plus complexe l'exige un jour.
+function brandDisplayName(brandSlug) {
+  return brandSlug
+    .split("-")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
+// Meme paragraphe type TGTG (voir audit SEO 2026-11-29) que sur les pages
+// commercant individuelles, mais generique pour une enseigne plutot qu'un
+// emplacement precis -- reutilise tel quel sur la page marque.
+function tgtgStyleIntro(name) {
+  return `
+        <p>${name} est partenaire de RELIEF.LU – l'une des dizaines d'enseignes engagées pour qu'aucun bon produit ne soit gaspillé.</p>
+        <p>Chaque jour, ${name} se retrouve avec plus que ce qu'il vend. Plutôt que de laisser de bons produits invendus, ils les proposent sur RELIEF.LU à une fraction du prix habituel.</p>
+        <p>Bonne qualité. Bon prix. Rien de gaspillé.</p>
+        <p>Retrouve ${name} sur RELIEF.LU près de chez toi – et tire le meilleur de ce qui est déjà là.</p>`;
+}
+
+// Chiffres reels (voir src/lib/impact.js -- meme calcul, duplique ici car ce
+// script n'est pas un module ES importable par l'app). Affiches sur chaque
+// page (commercant et marque) : du contenu chiffre vrai et substantiel,
+// jamais invente, qui ne depend pas du stock du jour d'un commercant
+// precis -- utile a la fois pour la credibilite et contre le classement
+// "soft 404" (contenu juge trop fin) rencontre lors du premier test.
+const CO2_KG_PER_BAG = 2.5;
+function renderImpactStats(bagsSaved) {
+  // Masqué à 0 plutôt qu'affiché à 0 (décision de Giovanni, 2026-11-29) :
+  // "0 repas sauvés" donne l'impression inverse de celle recherchée (pas
+  // rassurant, voire inquiétant) — ce bloc apparaîtra tout seul, sans
+  // changement de code, dès que de vraies réservations existeront.
+  if (bagsSaved <= 0) return "";
+  const co2 = Math.round(bagsSaved * CO2_KG_PER_BAG);
+  return `
+        <div class="impact-stats">
+          <span>CO₂ économisé : <b>${formatNumber(co2)} kg</b></span>
+          <span>Repas sauvés : <b>${formatNumber(bagsSaved)}</b></span>
+        </div>`;
+}
+
 // `bag` : le sachet actif le plus récent de ce commerçant (ou null si aucun,
 // cf. main()). `rating` : { avg, count } agrégé depuis `reviews`, ou null si
 // ce commerçant n'a encore aucun avis.
@@ -110,7 +158,7 @@ function renderOfferBlock(bag, rating, waiveServiceFee) {
     </div>`;
 }
 
-function renderPage(merchant, slug, bag, rating, qrSvg) {
+function renderPage(merchant, slug, bag, rating, qrSvg, bagsSaved, brandLink) {
   const name = escapeHtml(merchant.business_name);
   const city = escapeHtml(merchant.city || "");
   const address = escapeHtml([merchant.address, merchant.city].filter(Boolean).join(", "));
@@ -188,6 +236,12 @@ function renderPage(merchant, slug, bag, rating, qrSvg) {
   .qr-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;padding:28px 20px;border-radius:16px;background:#FFFFFF;}
   .qr-card svg{display:block;width:180px;height:180px;}
   .qr-label{margin:0;color:var(--navy);font-size:15px;font-weight:700;line-height:1.4;}
+  .impact-stats{display:flex;gap:24px;flex-wrap:wrap;margin:20px 0;padding:16px 20px;border-radius:12px;background:var(--navy-2);font-size:15px;}
+  .impact-stats b{color:var(--paper);}
+  .brand-list{display:flex;flex-direction:column;gap:0;margin-top:8px;}
+  .brand-list a{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--navy-2);color:var(--paper);text-decoration:none;font-size:17px;font-weight:600;}
+  .brand-list a:last-child{border-bottom:1px solid var(--navy-2);}
+  .brand-list a span{color:var(--paper-dim);font-weight:400;font-size:15px;}
 </style>
 </head>
 <body>
@@ -197,9 +251,22 @@ function renderPage(merchant, slug, bag, rating, qrSvg) {
       <div class="main">
         <h1>${name}</h1>
         ${address ? `<p class="addr">${address}</p>` : ""}
-        <p>${name} lutte contre le gaspillage alimentaire au Luxembourg en proposant ses invendus à prix réduit sur relief.lu. Réservez en ligne et récupérez votre panier directement sur place.</p>
-        ${renderOfferBlock(bag, rating, merchant.waive_service_fee)}
+        <!-- Texte volontairement substantiel et independant du stock du jour,
+             et stats d'impact reelles (voir audit SEO 2026-11-29 et
+             renderImpactStats plus haut) -- l'ancienne version n'etait
+             qu'une seule phrase generique, identique sur toutes les pages
+             commercant a la seule difference du nom, ce qui avait fait
+             classer une page test en "soft 404" par Google (contenu juge
+             trop fin/duplique), alors meme que la page repondait
+             normalement (200, pas de noindex). Ce bloc reste affiche qu'il
+             y ait un panier actif ou non. Tutoie (contrairement au reste de
+             cette page, en "vous") -- decision explicite de Giovanni pour
+             cette page precise. -->
+        ${tgtgStyleIntro(name)}
+        ${renderImpactStats(bagsSaved)}
+                ${renderOfferBlock(bag, rating, merchant.waive_service_fee)}
         <a class="back" href="${SITE}/app.html" rel="nofollow">← Tous les commerçants relief.lu</a>
+        ${brandLink ? `<a class="back" href="${brandLink.url}">Voir tous les ${brandLink.name} →</a>` : ""}
       </div>
       <div class="side">
         <div class="qr-card">
@@ -214,6 +281,73 @@ function renderPage(merchant, slug, bag, rating, qrSvg) {
 </html>`;
 }
 
+// Page "enseigne" (facon TGTG /partners/paul) : generee uniquement pour les
+// marques ayant au moins 2 emplacements relief.lu (sinon redondante avec la
+// page du seul emplacement, voir discussion 2026-11-29 -- Golden Bean en est
+// le premier vrai exemple, PAUL suivra a son 2e emplacement luxembourgeois).
+// Contrairement aux boutons JS de TGTG (verifies en direct : <button>, pas
+// de vrai <a href>, donc pas garanti d'etre suivi par Google), chaque ville
+// ici est un vrai lien <a href> classique.
+function renderBrandPage(brandSlug, members, bagsSaved) {
+  const name = brandDisplayName(brandSlug);
+  const title = `${name} | relief.lu`;
+  const description = `Retrouvez ${name} près de chez vous sur relief.lu : tous leurs emplacements et leurs invendus à prix réduit.`;
+  const url = `${SITE}/commercant/marque/${brandSlug}/`;
+
+  const listHtml = members
+    .map((m) => `<a href="${m.url}">${escapeHtml(m.city || m.name)} <span>${escapeHtml(m.name)}</span></a>`)
+    .join("\n          ");
+
+  return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<meta name="description" content="${escapeHtml(description)}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="relief.lu">
+<meta property="og:title" content="${escapeHtml(title)}">
+<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:url" content="${url}">
+<link rel="icon" href="/icon-192.png">
+<style>
+  :root{--navy:#16232C;--navy-2:#1E313D;--paper:#EFE6D3;--paper-dim:#B7AB8C;--honey:#E8A33D;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--navy);color:var(--paper);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+  .wrap{max-width:720px;margin:0 auto;padding:48px 24px;}
+  .logo{display:flex;align-items:center;gap:12px;margin-bottom:40px;}
+  .logo img{width:36px;height:36px;border-radius:10px;}
+  .logo b{font-size:20px;}
+  h1{font-size:32px;line-height:1.2;margin:0 0 12px;}
+  h2{font-size:19px;margin:36px 0 4px;}
+  p{font-size:17px;line-height:1.6;color:var(--paper-dim);}
+  .back{display:inline-block;margin-top:40px;color:var(--paper-dim);text-decoration:none;font-size:15px;}
+  .impact-stats{display:flex;gap:24px;flex-wrap:wrap;margin:20px 0;padding:16px 20px;border-radius:12px;background:var(--navy-2);font-size:15px;}
+  .impact-stats b{color:var(--paper);}
+  .brand-list{display:flex;flex-direction:column;gap:0;margin-top:8px;}
+  .brand-list a{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--navy-2);color:var(--paper);text-decoration:none;font-size:17px;font-weight:600;}
+  .brand-list a:last-child{border-bottom:1px solid var(--navy-2);}
+  .brand-list a span{color:var(--paper-dim);font-weight:400;font-size:15px;}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="logo"><img src="/icon-192.png" alt=""><b>relief.lu</b></div>
+    <h1>${escapeHtml(name)}</h1>
+    ${tgtgStyleIntro(escapeHtml(name))}
+    ${renderImpactStats(bagsSaved)}
+    <h2>${escapeHtml(name)} sur relief.lu — explorer par ville</h2>
+    <div class="brand-list">
+          ${listHtml}
+    </div>
+    <a class="back" href="${SITE}/app.html" rel="nofollow">← Tous les commerçants relief.lu</a>
+  </div>
+</body>
+</html>`;
+}
+
 async function main() {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
     console.warn("[generate-merchant-pages] Variables Supabase manquantes, génération ignorée.");
@@ -223,13 +357,27 @@ async function main() {
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const { data: merchants, error } = await supabase
     .from("merchants")
-    .select("id, business_name, address, city, logo_url, lat, lng, waive_service_fee")
+    .select("id, business_name, address, city, logo_url, lat, lng, waive_service_fee, brand_slug")
     .eq("verified", true)
     .not("address", "is", null);
 
   if (error) {
     console.error("[generate-merchant-pages] Erreur Supabase:", error.message);
     return;
+  }
+
+  // Chiffres reels sitewide (voir renderImpactStats) -- un seul appel,
+  // reutilise sur chaque page commercant et chaque page marque. Echec non
+  // bloquant (0 par defaut) : un souci d'impact stats ne doit jamais faire
+  // echouer la generation des pages SEO elles-memes.
+  let bagsSaved = 0;
+  try {
+    const { data: impactData, error: impactError } = await supabase.rpc("get_impact_stats");
+    if (impactError) throw impactError;
+    const row = Array.isArray(impactData) ? impactData[0] : impactData;
+    bagsSaved = Number(row?.bags_saved || 0);
+  } catch (err) {
+    console.error("[generate-merchant-pages] Erreur Supabase (impact stats):", err.message || err);
   }
 
   const merchantIds = (merchants || []).map((m) => m.id);
@@ -295,15 +443,39 @@ async function main() {
   }
   if (!urls.includes(`${SITE}/`)) urls.unshift(`${SITE}/`);
 
+  // Slugs calcules a l'avance pour tout le monde (pas seulement au fil de
+  // l'ecriture des pages individuelles) : les pages marque, generees apres,
+  // ont besoin de connaitre l'URL finale de chacun de leurs emplacements.
+  const slugByMerchant = new Map();
   for (const merchant of merchants || []) {
     let slug = slugify(`${merchant.business_name}-${merchant.city || ""}`);
     if (usedSlugs.has(slug)) slug = `${slug}-${merchant.id.slice(0, 6)}`;
     usedSlugs.add(slug);
+    slugByMerchant.set(merchant.id, slug);
+  }
 
+  // Regroupe par enseigne (brand_slug, schema-v43) -- seules les marques a 2
+  // emplacements ou plus relief.lu ont droit a une page "marque" (sinon
+  // redondante avec la page de l'unique emplacement, et a risque de contenu
+  // trop fin -- voir audit SEO 2026-11-29).
+  const merchantsByBrand = new Map();
+  for (const merchant of merchants || []) {
+    if (!merchant.brand_slug) continue;
+    if (!merchantsByBrand.has(merchant.brand_slug)) merchantsByBrand.set(merchant.brand_slug, []);
+    merchantsByBrand.get(merchant.brand_slug).push(merchant);
+  }
+  const qualifyingBrands = new Set([...merchantsByBrand.entries()].filter(([, list]) => list.length >= 2).map(([slug]) => slug));
+
+  for (const merchant of merchants || []) {
+    const slug = slugByMerchant.get(merchant.id);
     const dir = resolve(DIST, "commercant", slug);
     mkdirSync(dir, { recursive: true });
     const bag = bagByMerchant.get(merchant.id) || null;
     const rating = ratingByMerchant.get(merchant.id) || null;
+    const brandLink =
+      merchant.brand_slug && qualifyingBrands.has(merchant.brand_slug)
+        ? { url: `${SITE}/commercant/marque/${merchant.brand_slug}/`, name: brandDisplayName(merchant.brand_slug) }
+        : null;
     // SVG inline (pas de fichier image à part) : scanner ce QR depuis le
     // même lien "Voir les paniers disponibles" fait basculer un visiteur
     // desktop directement vers l'app sur son mobile, sans taper d'URL.
@@ -312,8 +484,20 @@ async function main() {
       margin: 0,
       color: { dark: "#16232C", light: "#FFFFFF" },
     });
-    writeFileSync(resolve(dir, "index.html"), renderPage(merchant, slug, bag, rating, qrSvg));
+    writeFileSync(resolve(dir, "index.html"), renderPage(merchant, slug, bag, rating, qrSvg, bagsSaved, brandLink));
     urls.push(`${SITE}/commercant/${slug}/`);
+  }
+
+  for (const brandSlug of qualifyingBrands) {
+    const members = merchantsByBrand.get(brandSlug).map((m) => ({
+      name: m.business_name,
+      city: m.city,
+      url: `${SITE}/commercant/${slugByMerchant.get(m.id)}/`,
+    }));
+    const dir = resolve(DIST, "commercant", "marque", brandSlug);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(resolve(dir, "index.html"), renderBrandPage(brandSlug, members, bagsSaved));
+    urls.push(`${SITE}/commercant/marque/${brandSlug}/`);
   }
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -323,7 +507,7 @@ ${urls.map((u) => `  <url><loc>${u}</loc></url>`).join("\n")}
 `;
   writeFileSync(resolve(DIST, "sitemap.xml"), sitemap);
 
-  console.log(`[generate-merchant-pages] ${merchants?.length || 0} page(s) commerçant générée(s), sitemap mis à jour (${urls.length} URL(s)).`);
+  console.log(`[generate-merchant-pages] ${merchants?.length || 0} page(s) commerçant générée(s), ${qualifyingBrands.size} page(s) marque générée(s), sitemap mis à jour (${urls.length} URL(s)).`);
 }
 
 main().catch((err) => {
