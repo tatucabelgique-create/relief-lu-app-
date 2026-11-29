@@ -28,17 +28,23 @@ export default function MerchantPlaceholderCard({ merchant, onOpen }) {
       onClick={() => onOpen?.(merchant)}
       style={onOpen ? { cursor: "pointer" } : undefined}
     >
+      {/* La bannière du commerçant ne sert de photo de repli QUE s'il y a
+          vraiment un panier à montrer à côté (bag truthy) — sinon on se
+          retrouvait avec une vraie photo mais sans prix ni bouton, un
+          entre-deux visuellement incohérent (signalé le 2026-11-29) entre
+          la carte complète et le générique simple. Sans panier, jamais de
+          photo du tout, même si une bannière existe. */}
       <div
         className="thumb"
         style={
           bag?.image_url
             ? { backgroundImage: `url('${bag.image_url}')` }
-            : merchant.banner_url
+            : bag && merchant.banner_url
             ? { backgroundImage: `url('${merchant.banner_url}')` }
             : undefined
         }
       >
-        {!bag?.image_url && !merchant.banner_url && "🥡"}
+        {!bag?.image_url && !(bag && merchant.banner_url) && "🥡"}
         <div className="pill-base badge-availability badge-sold-out">{t("public.comingSoon")}</div>
         {merchant.logo_url && (
           <div className="merchant-logo">
