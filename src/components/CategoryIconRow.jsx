@@ -52,7 +52,11 @@ export default function CategoryIconRow({
 }) {
   const { t } = useI18n();
   const state = { category, diet, pickupTime, snackOnly };
-  const visibleItems = ITEMS.filter((item) => isAvailable(item, bags ?? []));
+  // Pendant le chargement (bags === null), la rangée complète est affichée
+  // plutôt que rien : elle apparaissait d'un coup une fois les sachets
+  // chargés et poussait tout ce qui suit vers le bas (CLS).
+  const loading = bags == null;
+  const visibleItems = loading ? ITEMS : ITEMS.filter((item) => isAvailable(item, bags));
   if (!visibleItems.length) return null;
 
   function handleClick(item) {
@@ -75,6 +79,7 @@ export default function CategoryIconRow({
           key={item.key}
           className={`category-icon-item ${isActive(item, state) ? "active" : ""}`}
           onClick={() => handleClick(item)}
+          disabled={loading}
         >
           <span className="category-icon-circle">{item.emoji}</span>
           <span className="category-icon-label">{t(item.labelKey)}</span>
