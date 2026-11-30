@@ -64,10 +64,19 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
   const [soldOutToday, setSoldOutToday] = useState([]);
   const [newMerchants, setNewMerchants] = useState([]);
 
+  // Les trois requêtes partent en parallèle et l'affichage est mis à jour
+  // d'un seul coup : avant, chaque section ("épuisés aujourd'hui", nouveaux
+  // commerçants) arrivait l'une après l'autre au-dessus/au milieu de la
+  // grille et décalait la page plusieurs fois (CLS).
   async function refresh() {
-    setBags(await loadActiveBags());
-    setSoldOutToday(await loadSoldOutToday());
-    setNewMerchants(await loadMerchantsWithoutActiveBag());
+    const [active, soldOut, merchantsWithoutBag] = await Promise.all([
+      loadActiveBags(),
+      loadSoldOutToday(),
+      loadMerchantsWithoutActiveBag(),
+    ]);
+    setBags(active);
+    setSoldOutToday(soldOut);
+    setNewMerchants(merchantsWithoutBag);
   }
 
   useEffect(() => {
@@ -467,35 +476,27 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
         </div>
       )}
 
-      {!compact && soldOutToday.length > 0 && (
-        <div className="carousel-section">
-          <h2>{t("public.soldOutToday")}</h2>
-          <div className="carousel-track">
-            {soldOutTodayWithDistance.map((bag) => (
-              <div className="carousel-card" key={bag.id}>
-                <BagCard
-                  bag={bag}
-                  onReserve={(bag) => {
-                  setReserving(bag);
-                  setReserveOptions(null);
-                }}
-                  onOpenDetail={setViewingDetail}
-                  distanceKm={bag.distanceKm}
-                  onToggleFavorite={user ? toggleFavorite : undefined}
-                  isFavorite={favoriteIds.has(bag.merchant_id)}
-                  rating={ratings[bag.merchant_id]}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       {!compact && bags !== null && bags.length === 0 && <MissionIntro />}
 
       <div className="grid" id="discover-results">
         {bags === null ? (
-          <div className="empty">{t("public.loading")}</div>
+          // Cartes fantômes de la taille d'une vraie carte : la place est
+          // réservée pendant le chargement au lieu d'une ligne de texte
+          // remplacée ensuite par des cartes bien plus hautes (CLS).
+          <>
+            {[0, 1, 2].map((i) => (
+              <div className="card card-skeleton" key={i} aria-hidden="true">
+                <div className="thumb" />
+                <div className="body">
+                  <span className="skeleton-line" />
+                  <span className="skeleton-line short" />
+                  <span className="skeleton-line" />
+                </div>
+              </div>
+            ))}
+            <span className="sr-only">{t("public.loading")}</span>
+          </>
         ) : (
           <>
             {!filtered.length && !newMerchants.length && <div className="empty">{t("public.empty")}</div>}
@@ -526,6 +527,33 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
           </>
         )}
       </div>
+      {/* Sous la grille (et non plus au-dessus) : chargée en même temps que
+         les sachets, elle s'insérait avant la liste et la décalait
+         entièrement vers le bas (CLS) — et les sachets encore
+         disponibles passent ainsi en premier. */}
+      {!compact && soldOutToday.length > 0 && (
+        <div className="carousel-section">
+          <h2>{t("public.soldOutToday")}</h2>
+          <div className="carousel-track">
+            {soldOutTodayWithDistance.map((bag) => (
+              <div className="carousel-card" key={bag.id}>
+                <BagCard
+                  bag={bag}
+                  onReserve={(bag) => {
+                  setReserving(bag);
+                  setReserveOptions(null);
+                }}
+                  onOpenDetail={setViewingDetail}
+                  distanceKm={bag.distanceKm}
+                  onToggleFavorite={user ? toggleFavorite : undefined}
+                  isFavorite={favoriteIds.has(bag.merchant_id)}
+                  rating={ratings[bag.merchant_id]}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {modalsPortal}
     </div>
   );
