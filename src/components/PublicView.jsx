@@ -8,6 +8,7 @@ import { haversineKm, loadSavedPosition, locate, savePosition, reverseGeocode } 
 import { useFavorites } from "../lib/favorites";
 import { getMerchantRatings } from "../lib/reviews";
 import BagCard, { isToday, isTomorrow } from "./BagCard.jsx";
+import BagCardSkeletonGrid from "./BagCardSkeleton.jsx";
 import MerchantPlaceholderCard from "./MerchantPlaceholderCard.jsx";
 // Chargé à la demande — embarque Leaflet et la génération de QR code,
 // inutiles tant qu'aucune fiche sachet n'est ouverte (voir l'audit
@@ -495,11 +496,11 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
 
       <div className="grid" id="discover-results">
         {bags === null ? (
-          <div className="empty">{t("public.loading")}</div>
+          <BagCardSkeletonGrid />
         ) : (
           <>
             {!filtered.length && !newMerchants.length && <div className="empty">{t("public.empty")}</div>}
-            {filtered.map((bag) => (
+            {filtered.map((bag, i) => (
               <BagCard
                 key={bag.id}
                 bag={bag}
@@ -512,6 +513,11 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
                 onToggleFavorite={user ? toggleFavorite : undefined}
                 isFavorite={favoriteIds.has(bag.merchant_id)}
                 rating={ratings[bag.merchant_id]}
+                // Les toutes premières cartes du flux principal sont
+                // quasi-certaines d'être visibles au premier affichage (pas
+                // le cas des carousels au-dessus, dont la présence/taille
+                // varie trop pour le garantir) — voir BagCard.jsx.
+                priority={i < 4}
               />
             ))}
             {/* Mélangés directement dans la grille, comme des vrais paniers

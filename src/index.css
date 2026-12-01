@@ -95,6 +95,12 @@ h1.page-title {
   display: flex; align-items: center; justify-content: center; font-size: 34px;
   position: relative;
 }
+/* position:absolute (pas un <img> en flux normal) pour que l'emoji de repli
+   ("pas de photo") reste centré par le flex du parent exactement comme
+   avant — un <img> en flux normal empêcherait ce centrage. Les badges
+   restent au-dessus car ils suivent dans le DOM (empilement par ordre
+   d'apparition à z-index égal), sans z-index explicite à gérer. */
+.thumb-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .card .body { padding: 16px; }
 .card .merchant { font-size: 15px; color: var(--paper); font-weight: 700; }
 .card h3 { font-family: 'Work Sans', sans-serif; font-weight: 600; font-size: 13px; color: var(--honey); text-transform: uppercase; letter-spacing: 0.4px; margin: 3px 0 6px; }
@@ -131,6 +137,18 @@ h1.page-title {
   grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--paper-dim);
   font-family: 'IBM Plex Mono', monospace; font-size: 14px;
 }
+
+/* Cartes squelette (BagCardSkeleton.jsx) — mêmes dimensions que .card/.thumb
+   réelles (voir ces règles plus haut), seul le contenu diffère : pas
+   d'animation card-in (pas une vraie insertion de contenu) ni d':active. */
+.card-skeleton { animation: none; pointer-events: none; }
+@keyframes skeleton-pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+.skeleton-block, .skeleton-line {
+  background: var(--navy-3); border-radius: 6px;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+.skeleton-line { height: 12px; margin-bottom: 10px; }
+.skeleton-line-lg { height: 15px; }
 
 .favorite-btn-inline { background: none; border: none; font-size: 17px; color: var(--paper-dim); line-height: 1; transition: transform 0.1s ease; }
 .favorite-btn-inline.active { color: var(--red); }
