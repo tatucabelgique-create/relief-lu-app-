@@ -13,12 +13,18 @@ import MerchantPlaceholderCard from "./MerchantPlaceholderCard.jsx";
 // inutiles tant qu'aucune fiche sachet n'est ouverte (voir l'audit
 // performance Clarity du 2026-11-29 : gros bundle initial, INP pénalisé).
 const BagDetail = lazy(() => import("./BagDetail.jsx"));
-import MerchantProfile from "./MerchantProfile.jsx";
+// Chargés à la demande eux aussi (voir audit Lighthouse, 2026-12-02) :
+// MerchantProfile et MapView importent tous deux Leaflet (CSS + JS +
+// icônes, voir lib/leafletIcon.js) — Leaflet se chargeait avant pour toute
+// l'app dès l'ouverture, y compris l'écran d'accueil qui n'affiche jamais
+// de carte. Confirmé par Lighthouse comme cause majeure du LCP (12s de
+// travail processeur avant même que la 1ère image ne puisse s'afficher).
+const MerchantProfile = lazy(() => import("./MerchantProfile.jsx"));
+const MapView = lazy(() => import("./MapView.jsx"));
 import ReserveModal from "./ReserveModal.jsx";
 import CategoryIconRow from "./CategoryIconRow.jsx";
 import LocationPicker from "./LocationPicker.jsx";
 import CategoryPicker from "./CategoryPicker.jsx";
-import MapView from "./MapView.jsx";
 import ImpactBanner from "./ImpactBanner.jsx";
 import MissionIntro from "./MissionIntro.jsx";
 
@@ -266,17 +272,19 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
         </Suspense>
       )}
       {viewingMerchant && (
-        <MerchantProfile
-          merchant={viewingMerchant}
-          bags={(bags || []).filter((b) => b.merchant_id === viewingMerchant.id)}
-          rating={ratings[viewingMerchant.id]}
-          distanceKm={userPos && viewingMerchant.lat != null ? haversineKm(userPos.lat, userPos.lng, viewingMerchant.lat, viewingMerchant.lng) : null}
-          onBack={() => setViewingMerchant(null)}
-          onOpenBag={(bag) => {
-            setViewingMerchant(null);
-            setViewingDetail(bag);
-          }}
-        />
+        <Suspense fallback={null}>
+          <MerchantProfile
+            merchant={viewingMerchant}
+            bags={(bags || []).filter((b) => b.merchant_id === viewingMerchant.id)}
+            rating={ratings[viewingMerchant.id]}
+            distanceKm={userPos && viewingMerchant.lat != null ? haversineKm(userPos.lat, userPos.lng, viewingMerchant.lat, viewingMerchant.lng) : null}
+            onBack={() => setViewingMerchant(null)}
+            onOpenBag={(bag) => {
+              setViewingMerchant(null);
+              setViewingDetail(bag);
+            }}
+          />
+        </Suspense>
       )}
       <ReserveModal
         bag={reserving}
@@ -347,7 +355,11 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
         </div>
 
         <div className={`browse-map-area ${showList ? "hidden" : ""}`}>
-          {bags && <MapView bags={filtered} userPos={userPos} invalidateKey={showList} />}
+          {bags && (
+            <Suspense fallback={null}>
+              <MapView bags={filtered} userPos={userPos} invalidateKey={showList} />
+            </Suspense>
+          )}
         </div>
 
         <div className={`browse-sheet ${showList ? "full" : ""}`}>

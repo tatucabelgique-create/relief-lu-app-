@@ -3,9 +3,11 @@ import { useI18n } from "../lib/i18n.jsx";
 import { loadActiveBags } from "../lib/bags";
 import { useFavorites } from "../lib/favorites";
 import BagCard from "./BagCard.jsx";
-// Chargé à la demande — voir le même commentaire dans PublicView.jsx.
+// Chargés à la demande — voir le même commentaire dans PublicView.jsx
+// (Leaflet, embarqué par MerchantProfile, ne doit pas peser sur le bundle
+// initial — audit Lighthouse, 2026-12-02).
 const BagDetail = lazy(() => import("./BagDetail.jsx"));
-import MerchantProfile from "./MerchantProfile.jsx";
+const MerchantProfile = lazy(() => import("./MerchantProfile.jsx"));
 import ReserveModal from "./ReserveModal.jsx";
 import AuthPrompt from "./AuthPrompt.jsx";
 import NotificationToggle from "./NotificationToggle.jsx";
@@ -89,15 +91,17 @@ export default function FavoritesView({ user }) {
         </Suspense>
       )}
       {viewingMerchant && (
-        <MerchantProfile
-          merchant={viewingMerchant}
-          bags={(bags || []).filter((b) => b.merchant_id === viewingMerchant.id)}
-          onBack={() => setViewingMerchant(null)}
-          onOpenBag={(bag) => {
-            setViewingMerchant(null);
-            setViewingDetail(bag);
-          }}
-        />
+        <Suspense fallback={null}>
+          <MerchantProfile
+            merchant={viewingMerchant}
+            bags={(bags || []).filter((b) => b.merchant_id === viewingMerchant.id)}
+            onBack={() => setViewingMerchant(null)}
+            onOpenBag={(bag) => {
+              setViewingMerchant(null);
+              setViewingDetail(bag);
+            }}
+          />
+        </Suspense>
       )}
       <ReserveModal
         bag={reserving}

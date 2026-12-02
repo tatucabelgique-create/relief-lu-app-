@@ -1,4 +1,11 @@
 import L from "leaflet";
+// Déplacé ici depuis main.jsx (voir audit performance Lighthouse,
+// 2026-12-02) : Leaflet (CSS + JS + icônes) se chargeait avant pour TOUTE
+// l'app dès l'ouverture, y compris l'écran d'accueil qui n'affiche jamais
+// de carte — gros poids mort dans le bundle initial. Ce fichier n'est
+// désormais importé que par MapView.jsx/MerchantProfile.jsx, tous deux
+// chargés à la demande (lazy) — la carte garde son CSS correctement.
+import "leaflet/dist/leaflet.css";
 import iconUrl from "leaflet/dist/images/marker-icon.png";
 import iconRetinaUrl from "leaflet/dist/images/marker-icon-2x.png";
 import shadowUrl from "leaflet/dist/images/marker-shadow.png";
