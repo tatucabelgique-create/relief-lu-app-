@@ -36,7 +36,7 @@ export default function PwaInstallsStats() {
       <p className="page-sub" style={{ marginBottom: 16 }}>
         Nombre d'appareils ayant installé relief.lu sur leur écran d'accueil, par plateforme.
       </p>
-      <div style={{ display: "flex", gap: 24 }}>
+      <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
         <div>
           <div style={{ fontSize: 28, fontWeight: 700 }}>{total}</div>
           <div className="page-sub" style={{ marginBottom: 0 }}>Total</div>
@@ -48,6 +48,13 @@ export default function PwaInstallsStats() {
         <div>
           <div style={{ fontSize: 28, fontWeight: 700 }}>{counts.android}</div>
           <div className="page-sub" style={{ marginBottom: 0 }}>Android</div>
+        </div>
+        {/* "other" = installation hors Android/iOS (Chrome/Edge sur
+            ordinateur, voir InstallPrompt.jsx) — compté dans le total, donc
+            affiché aussi, sinon Total ≠ iOS + Android sans explication. */}
+        <div>
+          <div style={{ fontSize: 28, fontWeight: 700 }}>{counts.other}</div>
+          <div className="page-sub" style={{ marginBottom: 0 }}>Ordinateur</div>
         </div>
       </div>
     </div>
