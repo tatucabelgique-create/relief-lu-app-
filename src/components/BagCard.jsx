@@ -44,7 +44,7 @@ function useCountdown(startISO, endISO, t) {
   return `${t("countdown.closesIn")} ${formatDuration(end - now)}`;
 }
 
-export default function BagCard({ bag, onReserve, onToggleFavorite, isFavorite, distanceKm, rating, onOpenDetail, priority = false }) {
+export default function BagCard({ bag, onReserve, onToggleFavorite, isFavorite, distanceKm, rating, onOpenDetail }) {
   const { lang, t } = useI18n();
   const countdown = useCountdown(bag.pickup_start, bag.pickup_end, t);
   const hasDiscount = bag.original_price_cents && bag.original_price_cents > bag.price_cents;
@@ -53,7 +53,6 @@ export default function BagCard({ bag, onReserve, onToggleFavorite, isFavorite, 
   // reste 1" — sinon un sachet publié à l'unité déclenchait le badge sans
   // jamais avoir été réservé, ce qui n'a rien de "part vite".
   const sellingFast = !soldOut && bag.quantity_total > 1 && (bag.quantity_total - bag.quantity_left) / bag.quantity_total >= 0.66;
-  const thumbSrc = bag.image_url || bag.merchants?.banner_url || null;
 
   return (
     <div
@@ -61,25 +60,17 @@ export default function BagCard({ bag, onReserve, onToggleFavorite, isFavorite, 
       onClick={() => onOpenDetail?.(bag)}
       style={onOpenDetail ? { cursor: "pointer" } : undefined}
     >
-      <div className="thumb">
-        {thumbSrc ? (
-          // <img> plutôt qu'une image de fond CSS (voir audit performance
-          // Clarity, 2026-12-01) : seul un <img> peut recevoir des indices
-          // de priorité de chargement — les premières cartes visibles
-          // (priority=true, voir PublicView.jsx) chargent en eager/high,
-          // les suivantes restent paresseuses, pour ne pas faire concurrence
-          // au vrai LCP de la page avec des images hors écran.
-          <img
-            className="thumb-img"
-            src={thumbSrc}
-            alt=""
-            loading={priority ? "eager" : "lazy"}
-            fetchpriority={priority ? "high" : "auto"}
-            decoding="async"
-          />
-        ) : (
-          "🥡"
-        )}
+      <div
+        className="thumb"
+        style={
+          bag.image_url
+            ? { backgroundImage: `url('${bag.image_url}')` }
+            : bag.merchants?.banner_url
+            ? { backgroundImage: `url('${bag.merchants.banner_url}')` }
+            : undefined
+        }
+      >
+        {!bag.image_url && !bag.merchants?.banner_url && "🥡"}
         <div className={`pill-base badge-availability ${soldOut ? "badge-sold-out" : ""} ${sellingFast ? "badge-selling-fast" : ""}`}>
           {soldOut ? t("badge.soldOut") : sellingFast ? t("badge.sellingFast") : `${bag.quantity_left} ${t("badge.available")}`}
         </div>
