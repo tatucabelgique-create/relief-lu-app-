@@ -1,6 +1,7 @@
 import { useEffect, useState, lazy, Suspense } from "react";
 import { LangProvider } from "./lib/i18n.jsx";
 import { getCurrentUser, onAuthChange, consumePendingView, applySessionFromUrlHash } from "./lib/auth";
+import { checkIsAdmin } from "./lib/admin";
 import { trackEvent } from "./lib/analytics";
 import { getMerchantOrNull, isRegistrationComplete } from "./lib/merchants";
 import Header from "./components/Header.jsx";
@@ -27,6 +28,10 @@ const LegalModal = lazy(() => import("./components/LegalModal.jsx"));
 export default function App() {
   const [view, setView] = useState("public");
   const [user, setUser] = useState(undefined); // undefined = loading, null = signed out
+  // undefined = pas encore vérifié côté serveur, true/false = résultat confirmé
+  // de is_admin() (voir lib/admin.js — jamais une comparaison d'email en local,
+  // qui exposerait l'adresse admin dans le bundle JS public).
+  const [isAdmin, setIsAdmin] = useState(undefined);
   const [legalModal, setLegalModal] = useState(null);
   const [paymentResult, setPaymentResult] = useState(null); // { reservationId, success }
   const [pendingReserveBagId, setPendingReserveBagId] = useState(null);
@@ -119,6 +124,21 @@ export default function App() {
     else setMerchant(undefined);
   }, [user]);
 
+  useEffect(() => {
+    if (!user) {
+      setIsAdmin(false);
+      return;
+    }
+    let cancelled = false;
+    setIsAdmin(undefined);
+    checkIsAdmin().then((result) => {
+      if (!cancelled) setIsAdmin(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
   // Ouvre directement un document légal via un lien partageable, ex: app.html?legal=cgu
   useEffect(() => {
     const legal = new URLSearchParams(window.location.search).get("legal");
@@ -150,7 +170,7 @@ export default function App() {
   return (
     <LangProvider>
       <div className="wrap">
-        <Header view={view} user={user} merchant={merchant} onNavigate={setView} />
+        <Header view={view} user={user} merchant={merchant} isAdmin={isAdmin} onNavigate={setView} />
 
         {authError && (
           <div className="panel" style={{ borderColor: "var(--red)", marginBottom: 20 }}>
@@ -188,7 +208,7 @@ export default function App() {
         {view === "favorites" && <FavoritesView user={user} />}
         {view === "admin" && (
           <Suspense fallback={<p className="page-sub">…</p>}>
-            <AdminView user={user} />
+            <AdminView user={user} isAdmin={isAdmin} />
           </Suspense>
         )}
 

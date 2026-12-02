@@ -8,24 +8,22 @@ import MerchantBilling from "./MerchantBilling.jsx";
 import NotificationToggle from "./NotificationToggle.jsx";
 import PwaInstallsStats from "./PwaInstallsStats.jsx";
 import { supabase } from "../lib/supabase";
-import { ADMIN_EMAIL } from "../lib/admin";
 
-// Seul ce compte peut voir/utiliser les outils admin (notifications
+// Seul un compte peut voir/utiliser les outils admin (notifications
 // marketing, et toute future opération admin) — pas de rôle admin en base,
-// donc vérification d'email plutôt qu'une URL "cachée" accessible à
+// donc vérification par fonction serveur (is_admin(), voir lib/admin.js et
+// db/schema-v44-admin-rpc.sql) plutôt qu'une URL "cachée" accessible à
 // n'importe qui la devinant. Protégé en plus par la 2FA TOTP native de
 // Supabase (Google Authenticator/Authy) : lien magique = 1er facteur
 // (possession de l'email), code à 6 chiffres = 2e facteur.
 
-export default function AdminView({ user }) {
+export default function AdminView({ user, isAdmin }) {
   const [aal, setAal] = useState(null); // { currentLevel, nextLevel }
   const [factors, setFactors] = useState(null);
   const [enrollData, setEnrollData] = useState(null); // { id, totp: { qr_code } }
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-
-  const isAdmin = user?.email === ADMIN_EMAIL;
 
   useEffect(() => {
     if (isAdmin) refresh();
@@ -83,6 +81,10 @@ export default function AdminView({ user }) {
         <AuthPrompt view="admin" />
       </div>
     );
+  }
+
+  if (isAdmin === undefined) {
+    return <p className="page-sub">Chargement…</p>;
   }
 
   if (!isAdmin) {

@@ -1,5 +1,18 @@
-// @ts-check — typage JS allégé (voir audit sécurité 2026-11-29, pas de TypeScript sur ce projet) : purement informatif pour l'éditeur, n'affecte ni le build Vite ni le comportement.
-// Seul ce compte a accès aux outils admin — centralisé ici pour que
-// AdminView (vérification d'accès) et Header (affichage du lien) restent
-// synchronisés sans dupliquer la valeur.
-export const ADMIN_EMAIL = "giovanni.ehp@gmail.com";
+// @ts-check
+// Seul un compte a accès aux outils admin. La vérification se fait côté
+// serveur (fonction Postgres is_admin(), voir db/schema-v44-admin-rpc.sql)
+// plutôt que par une constante email comparée ici : avant ce changement,
+// l'adresse admin était un export en clair utilisé directement dans
+// Header/AdminView, donc présente en texte lisible dans le bundle JS livré
+// à chaque visiteur (devtools → Sources). Le navigateur ne reçoit
+// désormais qu'un booléen en réponse à l'appel RPC.
+import { supabase } from "./supabase";
+
+export async function checkIsAdmin() {
+  const { data, error } = await supabase.rpc("is_admin");
+  if (error) {
+    console.error(error);
+    return false;
+  }
+  return data === true;
+}

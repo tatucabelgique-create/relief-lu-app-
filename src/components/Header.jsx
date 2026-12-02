@@ -1,9 +1,8 @@
 import { useI18n } from "../lib/i18n.jsx";
 import { logout } from "../lib/auth";
 import { isRegistrationComplete } from "../lib/merchants";
-import { ADMIN_EMAIL } from "../lib/admin";
 
-export default function Header({ view, user, merchant, onNavigate }) {
+export default function Header({ view, user, merchant, isAdmin, onNavigate }) {
   const { lang, setLang, t } = useI18n();
   const isMerchant = isRegistrationComplete(merchant);
   return (
@@ -47,7 +46,7 @@ export default function Header({ view, user, merchant, onNavigate }) {
               </button>
             ))}
           </div>
-          {user?.email === ADMIN_EMAIL && (
+          {isAdmin && (
             <button className="btn secondary small" onClick={() => onNavigate("admin")}>
               Admin
             </button>
