@@ -37,7 +37,15 @@ export function savePosition(pos) {
 // aucune correspondance (le commerçant garde alors juste son adresse texte,
 // sans coordonnées — pas bloquant pour publier des sachets).
 export async function geocodeAddress(address, postalCode, city) {
-  const query = [address, [postalCode, city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  // Les codes postaux luxembourgeois sont stockés au format "L-1648" (voir
+  // la validation dans MerchantRegistrationForm.jsx), mais Nominatim ne
+  // reconnaît pas ce préfixe pays dans une recherche en texte libre et
+  // renvoie alors zéro résultat, silencieusement (voir le catch plus bas) —
+  // testé en direct : "L-1648 Luxembourg-Ville" → aucun résultat, "1648
+  // Luxembourg-Ville" → trouvé instantanément. D'où des commerçants restés
+  // sans lat/lng depuis l'inscription, jamais signalé à personne.
+  const cleanPostalCode = postalCode?.replace(/^L-/i, "");
+  const query = [address, [cleanPostalCode, city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   if (!query) return null;
   const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
   try {
