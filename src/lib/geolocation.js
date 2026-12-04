@@ -47,7 +47,12 @@ export async function geocodeAddress(address, postalCode, city) {
   const cleanPostalCode = postalCode?.replace(/^L-/i, "");
   const query = [address, [cleanPostalCode, city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   if (!query) return null;
-  const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
+  // countrycodes=lu : sans ça, un nom de rue générique (ex: "Place de la
+  // Gare", trouvée aussi en Belgique) peut matcher le mauvais pays sans
+  // qu'aucune erreur ne remonte — bien pire qu'un échec silencieux, une
+  // coordonnée fausse mais plausible. Trouvé en testant "Golden Bean Gare"
+  // : géocodé par erreur à Houffalize (Belgique) au lieu de Luxembourg-Ville.
+  const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=lu&q=${encodeURIComponent(query)}`;
   try {
     const res = await fetch(url, { headers: { Accept: "application/json" } });
     const results = await res.json();
