@@ -46,6 +46,17 @@ export async function updateMerchantProfile(userId, profile) {
   if (error) throw error;
 }
 
+// Filet de rattrapage silencieux (voir MerchantDashboard) pour les
+// commerçants dont le géocodage avait échoué à l'inscription — bug corrigé
+// dans geolocation.js (préfixe "L-" envoyé à Nominatim, puis absence de
+// filtre pays), mais qui laissait les commerçants déjà inscrits bloqués
+// sans coordonnées. Mise à jour ciblée plutôt que updateMerchantProfile
+// (qui exige tout le formulaire) pour ne toucher à rien d'autre.
+export async function updateMerchantCoordinates(userId, lat, lng) {
+  const { error } = await supabase.from("merchants").update({ lat, lng }).eq("id", userId);
+  if (error) throw error;
+}
+
 // Admin uniquement (voir db/schema-v14-merchant-verification.sql : policy +
 // trigger empêchant un commerçant de se vérifier lui-même). Renvoie tous
 // les commerçants ayant terminé leur inscription (verified true ou false)

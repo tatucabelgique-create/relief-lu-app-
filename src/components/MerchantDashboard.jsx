@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useI18n } from "../lib/i18n.jsx";
 import { supabase } from "../lib/supabase";
+import { geocodeAddress } from "../lib/geolocation";
+import { updateMerchantCoordinates } from "../lib/merchants";
 import { loadMerchantBags, publishBag, uploadBagPhoto } from "../lib/bags";
 import { getRecentSoldCount } from "../lib/merchantStats";
 import { notifyNewBag } from "../lib/notify";
@@ -38,6 +40,26 @@ export default function MerchantDashboard({ user, merchant, onMerchantChanged })
   const { t } = useI18n();
   const [form, setForm] = useState(emptyForm);
   const [priceTouched, setPriceTouched] = useState(false);
+
+  // Filet de rattrapage : un commerçant inscrit pendant que le géocodage
+  // était cassé (préfixe "L-" envoyé à Nominatim, voir geolocation.js) reste
+  // sans lat/lng pour toujours, sans qu'aucun commerçant ni l'admin ne le
+  // sache jamais. Retente en silence à chaque ouverture du dashboard tant
+  // que les coordonnées manquent — aucune action requise de personne, et
+  // s'arrête de lui-même dès que ça réussit (merchant.lat n'est plus null).
+  useEffect(() => {
+    if (merchant.lat != null || !merchant.address) return;
+    let cancelled = false;
+    geocodeAddress(merchant.address, merchant.postal_code, merchant.city).then((coords) => {
+      if (!coords || cancelled) return;
+      updateMerchantCoordinates(merchant.id, coords.lat, coords.lng)
+        .then(() => !cancelled && onMerchantChanged())
+        .catch(() => {});
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [merchant.id, merchant.lat, merchant.address]);
   const [photo, setPhoto] = useState(null);
   const [msg, setMsg] = useState(null);
   const [myBags, setMyBags] = useState([]);
