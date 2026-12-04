@@ -246,6 +246,13 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
     }));
   }, [soldOutToday, userPos]);
 
+  const newMerchantsWithDistance = useMemo(() => {
+    return newMerchants.map((m) => ({
+      ...m,
+      distanceKm: userPos && m.lat != null ? haversineKm(userPos.lat, userPos.lng, m.lat, m.lng) : null,
+    }));
+  }, [newMerchants, userPos]);
+
   // false = carte + feuille en aperçu (façon TGTG par défaut) ; true = liste
   // plein écran, carte masquée, bouton flottant "Carte" pour y revenir.
   const [showList, setShowList] = useState(false);
@@ -532,8 +539,8 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
                 ignorent volontairement les filtres catégorie/régime,
                 puisqu'un commerçant sans panier n'a pas encore de catégorie
                 à filtrer. */}
-            {newMerchants.map((m) => (
-              <MerchantPlaceholderCard key={m.id} merchant={m} onOpen={setViewingMerchant} />
+            {newMerchantsWithDistance.map((m) => (
+              <MerchantPlaceholderCard key={m.id} merchant={m} distanceKm={m.distanceKm} onOpen={setViewingMerchant} />
             ))}
           </>
         )}

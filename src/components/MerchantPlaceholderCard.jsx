@@ -17,7 +17,7 @@ import { useI18n } from "../lib/i18n.jsx";
 // carte, pour donner un vrai aperçu de ce qu'il propose d'habitude plutôt
 // que de laisser deviner. Un commerçant qui n'a encore jamais rien publié
 // (lastBag === null) retombe sur l'ancien texte générique.
-export default function MerchantPlaceholderCard({ merchant, onOpen }) {
+export default function MerchantPlaceholderCard({ merchant, distanceKm, onOpen }) {
   const { t } = useI18n();
   const bag = merchant.lastBag;
   const hasDiscount = bag?.original_price_cents && bag.original_price_cents > bag.price_cents;
@@ -57,7 +57,10 @@ export default function MerchantPlaceholderCard({ merchant, onOpen }) {
           <span>{merchant.business_name}</span>
         </div>
         <h3>{bag?.title || t("public.noBagRightNow")}</h3>
-        <div className="meta">{merchant.city}</div>
+        <div className="meta">
+          {merchant.city}
+          {distanceKm != null && <> · {distanceKm.toFixed(1)} km</>}
+        </div>
         {bag && (
           <div className="row" style={{ marginTop: 10 }}>
             <span>

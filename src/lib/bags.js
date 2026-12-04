@@ -18,7 +18,7 @@ export async function loadMerchantsWithoutActiveBag() {
   // devenait invisible sans faire défiler le carousel jusqu'au bout.
   const { data: merchants, error: merchErr } = await supabase
     .from("merchants")
-    .select("id, business_name, city, logo_url, banner_url")
+    .select("id, business_name, city, logo_url, banner_url, lat, lng")
     .eq("verified", true)
     .order("created_at", { ascending: false });
   if (merchErr) throw merchErr;
