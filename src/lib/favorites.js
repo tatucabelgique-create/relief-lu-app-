@@ -1,19 +1,27 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
 
+// Favoris par point de vente (décision produit, pas par enseigne) — voir
+// merchant_locations (v45). location_id a la même valeur que l'ancien
+// merchant_id tant qu'une entité n'a qu'un seul point de vente, donc
+// bag.merchant_id (toujours lu par BagCard/PublicView/FavoritesView) reste
+// une clé valide pour .has() ici sans qu'il y ait besoin de les changer.
 export async function getMyFavoriteMerchantIds(userId) {
-  const { data, error } = await supabase.from("favorites").select("merchant_id").eq("user_id", userId);
+  const { data, error } = await supabase.from("favorites").select("location_id").eq("user_id", userId);
   if (error) throw error;
-  return new Set(data.map((f) => f.merchant_id));
+  return new Set(data.map((f) => f.location_id));
 }
 
-export async function addFavorite(userId, merchantId) {
-  const { error } = await supabase.from("favorites").insert({ user_id: userId, merchant_id: merchantId });
+export async function addFavorite(userId, locationId) {
+  // merchant_id reste "not null" en base (pas encore retiré, voir v45) —
+  // on l'écrit encore avec la même valeur que location_id le temps de la
+  // migration de nettoyage, sinon l'insert échoue.
+  const { error } = await supabase.from("favorites").insert({ user_id: userId, merchant_id: locationId, location_id: locationId });
   if (error) throw error;
 }
 
-export async function removeFavorite(userId, merchantId) {
-  const { error } = await supabase.from("favorites").delete().eq("user_id", userId).eq("merchant_id", merchantId);
+export async function removeFavorite(userId, locationId) {
+  const { error } = await supabase.from("favorites").delete().eq("user_id", userId).eq("location_id", locationId);
   if (error) throw error;
 }
 
