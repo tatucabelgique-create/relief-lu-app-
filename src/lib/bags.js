@@ -108,11 +108,17 @@ export async function loadSoldOutToday() {
   return (data || []).map(reshapeBagMerchant);
 }
 
-export async function loadMerchantBags(merchantId) {
+// Paniers d'UN SEUL point de vente (pas de toute l'entité) — Phase 3 : un
+// commerçant avec plusieurs adresses gère chacune séparément (quels
+// paniers, lesquels publier), contrairement aux statistiques/au seuil de
+// prix dynamique qui restent agrégés au niveau entité (merchantStats.js,
+// inchangé, toujours filtré sur bags.merchant_id qui reste l'entité quel
+// que soit le point de vente ayant publié le panier).
+export async function loadMerchantBags(locationId) {
   const { data, error } = await supabase
     .from("bags")
     .select("*")
-    .eq("merchant_id", merchantId)
+    .eq("location_id", locationId)
     .order("created_at", { ascending: false });
   if (error) throw error;
   return data;
