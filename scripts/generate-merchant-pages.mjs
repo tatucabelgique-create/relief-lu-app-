@@ -355,27 +355,16 @@ async function main() {
   }
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  // Interroge merchant_locations (v45) plutôt que merchants directement --
-  // adresse/ville/logo/lat/lng ont déménagé là-bas. Reformé en aplatissant
-  // le résultat pour que tout le reste de ce script (qui lit merchant.xxx
-  // directement) n'ait rien d'autre à changer. address/city/business_name
-  // sont "not null" sur merchant_locations, donc plus besoin du filtre
-  // .not("address", "is", null) d'avant -- chaque ligne en a toujours une.
-  const { data: locations, error } = await supabase
-    .from("merchant_locations")
-    .select("id, business_name, address, city, logo_url, lat, lng, merchants!inner(verified, waive_service_fee, brand_slug)")
-    .eq("merchants.verified", true);
+  const { data: merchants, error } = await supabase
+    .from("merchants")
+    .select("id, business_name, address, city, logo_url, lat, lng, waive_service_fee, brand_slug")
+    .eq("verified", true)
+    .not("address", "is", null);
 
   if (error) {
     console.error("[generate-merchant-pages] Erreur Supabase:", error.message);
     return;
   }
-
-  const merchants = (locations || []).map(({ merchants: entity, ...loc }) => ({
-    ...loc,
-    waive_service_fee: entity.waive_service_fee,
-    brand_slug: entity.brand_slug,
-  }));
 
   // Chiffres reels sitewide (voir renderImpactStats) -- un seul appel,
   // reutilise sur chaque page commercant et chaque page marque. Echec non
@@ -399,8 +388,8 @@ async function main() {
   if (merchantIds.length) {
     const { data: bags, error: bagsError } = await supabase
       .from("bags")
-      .select("location_id, title, category, price_cents, original_price_cents, quantity_left, pickup_end, status, container_provided, bag_provided, vegetarian, vegan")
-      .in("location_id", merchantIds)
+      .select("merchant_id, title, category, price_cents, original_price_cents, quantity_left, pickup_end, status, container_provided, bag_provided, vegetarian, vegan")
+      .in("merchant_id", merchantIds)
       .eq("status", "active")
       .gt("quantity_left", 0)
       .gt("pickup_end", new Date().toISOString())
@@ -409,7 +398,7 @@ async function main() {
       console.error("[generate-merchant-pages] Erreur Supabase (bags):", bagsError.message);
     } else {
       for (const bag of bags || []) {
-        if (!bagByMerchant.has(bag.location_id)) bagByMerchant.set(bag.location_id, bag);
+        if (!bagByMerchant.has(bag.merchant_id)) bagByMerchant.set(bag.merchant_id, bag);
       }
     }
   }
@@ -420,17 +409,17 @@ async function main() {
   if (merchantIds.length) {
     const { data: reviews, error: reviewsError } = await supabase
       .from("reviews")
-      .select("location_id, rating")
-      .in("location_id", merchantIds);
+      .select("merchant_id, rating")
+      .in("merchant_id", merchantIds);
     if (reviewsError) {
       console.error("[generate-merchant-pages] Erreur Supabase (reviews):", reviewsError.message);
     } else {
       const totals = new Map();
       for (const r of reviews || []) {
-        const agg = totals.get(r.location_id) || { sum: 0, count: 0 };
+        const agg = totals.get(r.merchant_id) || { sum: 0, count: 0 };
         agg.sum += r.rating;
         agg.count += 1;
-        totals.set(r.location_id, agg);
+        totals.set(r.merchant_id, agg);
       }
       for (const [id, agg] of totals) ratingByMerchant.set(id, { avg: agg.sum / agg.count, count: agg.count });
     }
