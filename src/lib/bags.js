@@ -12,28 +12,33 @@ import { supabase } from "./supabase";
 // commerçants vérifiés puis on exclut ceux qui ont un sachet actif au sens
 // de loadActiveBags() (même critère, à garder synchronisé).
 export async function loadMerchantsWithoutActiveBag() {
-  // Sans ce tri, Postgres renvoie les lignes dans un ordre non garanti —
-  // au fur et à mesure que la liste grandit, un commerçant tout juste
-  // signé pouvait atterrir n'importe où dedans plutôt qu'en tête, et
-  // devenait invisible sans faire défiler le carousel jusqu'au bout.
-  const { data: merchants, error: merchErr } = await supabase
-    .from("merchants")
-    .select("id, business_name, city, logo_url, banner_url, lat, lng")
-    .eq("verified", true)
-    .order("created_at", { ascending: false });
-  if (merchErr) throw merchErr;
-  if (!merchants?.length) return [];
+  // Interroge merchant_locations (v45) plutôt que merchants directement —
+  // adresse/ville/logo/bannière/lat/lng ont déménagé là-bas (un commerçant
+  // peut désormais avoir plusieurs points de vente). "verified" reste sur
+  // merchants (entité) : merchants!inner(...) exige la jointure pour
+  // pouvoir filtrer dessus. Le tri se fait sur la date de création de
+  // l'ENTITÉ (merchants.created_at), pas sur celle du point de vente — tous
+  // les points de vente existants ont été backfillés au même instant lors
+  // de la migration v45, donc trier sur leur propre created_at aurait
+  // perdu l'ordre d'inscription que ce commentaire explique être important.
+  const { data: locations, error: locErr } = await supabase
+    .from("merchant_locations")
+    .select("id, business_name, city, logo_url, banner_url, lat, lng, merchants!inner(verified, created_at)")
+    .eq("merchants.verified", true)
+    .order("created_at", { foreignTable: "merchants", ascending: false });
+  if (locErr) throw locErr;
+  if (!locations?.length) return [];
 
   const { data: activeBagRows, error: bagErr } = await supabase
     .from("bags")
-    .select("merchant_id")
+    .select("location_id")
     .eq("status", "active")
     .gt("quantity_left", 0)
     .gt("pickup_end", new Date().toISOString());
   if (bagErr) throw bagErr;
-  const withActiveBag = new Set((activeBagRows ?? []).map((b) => b.merchant_id));
+  const withActiveBag = new Set((activeBagRows ?? []).map((b) => b.location_id));
 
-  const withoutActive = merchants.filter((m) => !withActiveBag.has(m.id));
+  const withoutActive = locations.filter((m) => !withActiveBag.has(m.id)).map(({ merchants, ...rest }) => rest);
   if (!withoutActive.length) return withoutActive;
 
   // Dernier panier publié (peu importe son statut — expiré, épuisé...) pour
@@ -42,18 +47,29 @@ export async function loadMerchantsWithoutActiveBag() {
   // donner un aperçu concret de ce que ce commerçant propose d'habitude.
   const { data: pastBags, error: pastErr } = await supabase
     .from("bags")
-    .select("merchant_id, title, price_cents, original_price_cents, image_url")
-    .in("merchant_id", withoutActive.map((m) => m.id))
+    .select("location_id, title, price_cents, original_price_cents, image_url")
+    .in("location_id", withoutActive.map((m) => m.id))
     .order("created_at", { ascending: false });
   if (pastErr) throw pastErr;
   // Déjà trié du plus récent au plus ancien — le premier panier rencontré
-  // pour un merchant_id donné est donc forcément le plus récent.
-  const lastBagByMerchant = new Map();
+  // pour un location_id donné est donc forcément le plus récent.
+  const lastBagByLocation = new Map();
   for (const b of pastBags ?? []) {
-    if (!lastBagByMerchant.has(b.merchant_id)) lastBagByMerchant.set(b.merchant_id, b);
+    if (!lastBagByLocation.has(b.location_id)) lastBagByLocation.set(b.location_id, b);
   }
 
-  return withoutActive.map((m) => ({ ...m, lastBag: lastBagByMerchant.get(m.id) ?? null }));
+  return withoutActive.map((m) => ({ ...m, lastBag: lastBagByLocation.get(m.id) ?? null }));
+}
+
+// Remet en forme le résultat d'une jointure bags→merchant_locations(→merchants)
+// pour que le reste de l'app continue de lire bag.merchants.xxx exactement
+// comme avant (v45) — MapView/BagCard/BagDetail/PublicView/FavoritesView/
+// MerchantProfile n'ont donc rien à changer à cette étape.
+function reshapeBagMerchant(bag) {
+  const { merchant_locations, ...rest } = bag;
+  if (!merchant_locations) return { ...rest, merchants: null };
+  const { merchants: entity, ...locationFields } = merchant_locations;
+  return { ...rest, merchants: { ...locationFields, ...(entity || {}) } };
 }
 
 export async function loadActiveBags() {
@@ -63,13 +79,13 @@ export async function loadActiveBags() {
   // refresh_recurring_bags() (tâche planifiée, voir schema-v9).
   const { data, error } = await supabase
     .from("bags")
-    .select("*, merchants(business_name, address, city, lat, lng, logo_url, banner_url, waive_service_fee, cash_enabled)")
+    .select("*, merchant_locations(business_name, address, city, lat, lng, logo_url, banner_url, merchants(waive_service_fee, cash_enabled))")
     .eq("status", "active")
     .gt("quantity_left", 0)
     .gt("pickup_end", new Date().toISOString())
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return data;
+  return (data || []).map(reshapeBagMerchant);
 }
 
 // "Ils ont eu du succès aujourd'hui" façon TGTG : preuve sociale, sachets
@@ -82,14 +98,14 @@ export async function loadSoldOutToday() {
 
   const { data, error } = await supabase
     .from("bags")
-    .select("*, merchants(business_name, address, city, lat, lng, logo_url, banner_url, waive_service_fee, cash_enabled)")
+    .select("*, merchant_locations(business_name, address, city, lat, lng, logo_url, banner_url, merchants(waive_service_fee, cash_enabled))")
     .eq("status", "sold_out")
     .gte("pickup_start", startOfDay.toISOString())
     .lte("pickup_start", endOfDay.toISOString())
     .order("created_at", { ascending: false })
     .limit(8);
   if (error) throw error;
-  return data;
+  return (data || []).map(reshapeBagMerchant);
 }
 
 export async function loadMerchantBags(merchantId) {
