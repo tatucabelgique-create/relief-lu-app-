@@ -159,7 +159,7 @@ export default function BagDetail({ bag, user, rating, isFavorite, onToggleFavor
             </button>
           )}
           {onToggleFavorite && (
-            <button className={`icon-circle ${isFavorite ? "active" : ""}`} onClick={() => onToggleFavorite(bag.merchant_id)} aria-label="favorite">
+            <button className={`icon-circle ${isFavorite ? "active" : ""}`} onClick={() => onToggleFavorite(bag.location_id)} aria-label="favorite">
               {isFavorite ? "♥" : "♡"}
             </button>
           )}
@@ -187,7 +187,7 @@ export default function BagDetail({ bag, user, rating, isFavorite, onToggleFavor
               </button>
             )}
             {onToggleFavorite && (
-              <button className={`icon-circle ${isFavorite ? "active" : ""}`} onClick={() => onToggleFavorite(bag.merchant_id)} aria-label="favorite">
+              <button className={`icon-circle ${isFavorite ? "active" : ""}`} onClick={() => onToggleFavorite(bag.location_id)} aria-label="favorite">
                 {isFavorite ? "♥" : "♡"}
               </button>
             )}
@@ -253,7 +253,7 @@ export default function BagDetail({ bag, user, rating, isFavorite, onToggleFavor
             prochaine heure de disponibilité si le sachet est récurrent —
             réserver n'étant plus possible, l'incitation change d'objectif. */}
         {soldOut && onToggleFavorite && !isFavorite && (
-          <button className="notify-toggle-row" onClick={() => onToggleFavorite(bag.merchant_id)}>
+          <button className="notify-toggle-row" onClick={() => onToggleFavorite(bag.location_id)}>
             <span>{t("bagDetail.favoritePrompt")}</span>
             <span>♡</span>
           </button>
@@ -266,7 +266,7 @@ export default function BagDetail({ bag, user, rating, isFavorite, onToggleFavor
         )}
 
         {!soldOut && onToggleFavorite && (
-          <button className="notify-toggle-row" onClick={() => onToggleFavorite(bag.merchant_id)}>
+          <button className="notify-toggle-row" onClick={() => onToggleFavorite(bag.location_id)}>
             <span>🔔 {t("bagDetail.notify")}</span>
             <span className={`toggle-switch ${isFavorite ? "on" : ""}`}>
               <span className="toggle-knob" />

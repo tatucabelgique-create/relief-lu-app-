@@ -36,7 +36,7 @@ export default function FavoritesView({ user }) {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
-  const favBags = (bags || []).filter((b) => favoriteIds.has(b.merchant_id));
+  const favBags = (bags || []).filter((b) => favoriteIds.has(b.location_id));
 
   return (
     <div>
@@ -66,7 +66,7 @@ export default function FavoritesView({ user }) {
                 }}
                 onOpenDetail={setViewingDetail}
                 onToggleFavorite={toggleFavorite}
-                isFavorite={favoriteIds.has(bag.merchant_id)}
+                isFavorite={favoriteIds.has(bag.location_id)}
               />
             ))
           )}
@@ -78,7 +78,7 @@ export default function FavoritesView({ user }) {
           <BagDetail
             bag={viewingDetail}
             user={user}
-            isFavorite={favoriteIds.has(viewingDetail.merchant_id)}
+            isFavorite={favoriteIds.has(viewingDetail.location_id)}
             onToggleFavorite={toggleFavorite}
             onBack={() => setViewingDetail(null)}
             onOpenMerchant={setViewingMerchant}
@@ -91,10 +91,10 @@ export default function FavoritesView({ user }) {
         </Suspense>
       )}
       {viewingMerchant && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<p className="page-sub">…</p>}>
           <MerchantProfile
             merchant={viewingMerchant}
-            bags={(bags || []).filter((b) => b.merchant_id === viewingMerchant.id)}
+            bags={(bags || []).filter((b) => b.location_id === (viewingMerchant.locationId ?? viewingMerchant.id))}
             onBack={() => setViewingMerchant(null)}
             onOpenBag={(bag) => {
               setViewingMerchant(null);

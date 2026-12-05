@@ -265,8 +265,8 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
             bag={viewingDetail}
             user={user}
             distanceKm={viewingDetail.distanceKm}
-            rating={ratings[viewingDetail.merchant_id]}
-            isFavorite={favoriteIds.has(viewingDetail.merchant_id)}
+            rating={ratings[viewingDetail.location_id]}
+            isFavorite={favoriteIds.has(viewingDetail.location_id)}
             onToggleFavorite={user ? toggleFavorite : undefined}
             onBack={() => setViewingDetail(null)}
             onOpenMerchant={setViewingMerchant}
@@ -279,10 +279,15 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
         </Suspense>
       )}
       {viewingMerchant && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<p className="page-sub">…</p>}>
           <MerchantProfile
             merchant={viewingMerchant}
-            bags={(bags || []).filter((b) => b.merchant_id === viewingMerchant.id)}
+            // viewingMerchant.locationId n'existe que si on arrive via
+            // getMerchantOrNull (lien ?merchant=<id>) ; ouvert depuis une
+            // carte grisée (MerchantPlaceholderCard) ou depuis BagDetail,
+            // viewingMerchant.id EST déjà l'id du point de vente (v45) —
+            // d'où ce repli plutôt qu'un seul des deux.
+            bags={(bags || []).filter((b) => b.location_id === (viewingMerchant.locationId ?? viewingMerchant.id))}
             rating={ratings[viewingMerchant.id]}
             distanceKm={userPos && viewingMerchant.lat != null ? haversineKm(userPos.lat, userPos.lng, viewingMerchant.lat, viewingMerchant.lng) : null}
             onBack={() => setViewingMerchant(null)}
@@ -363,7 +368,13 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
 
         <div className={`browse-map-area ${showList ? "hidden" : ""}`}>
           {bags && (
-            <Suspense fallback={null}>
+            <Suspense
+              fallback={
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%" }}>
+                  <p className="page-sub" style={{ margin: 0 }}>…</p>
+                </div>
+              }
+            >
               <MapView bags={filtered} userPos={userPos} invalidateKey={showList} />
             </Suspense>
           )}
@@ -391,8 +402,8 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
                 onOpenDetail={setViewingDetail}
                 distanceKm={bag.distanceKm}
                 onToggleFavorite={user ? toggleFavorite : undefined}
-                isFavorite={favoriteIds.has(bag.merchant_id)}
-                rating={ratings[bag.merchant_id]}
+                isFavorite={favoriteIds.has(bag.location_id)}
+                rating={ratings[bag.location_id]}
               />
             ))}
           </div>
@@ -477,8 +488,8 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
                   onOpenDetail={setViewingDetail}
                   distanceKm={bag.distanceKm}
                   onToggleFavorite={user ? toggleFavorite : undefined}
-                  isFavorite={favoriteIds.has(bag.merchant_id)}
-                  rating={ratings[bag.merchant_id]}
+                  isFavorite={favoriteIds.has(bag.location_id)}
+                  rating={ratings[bag.location_id]}
                 />
               </div>
             ))}
@@ -501,8 +512,8 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
                   onOpenDetail={setViewingDetail}
                   distanceKm={bag.distanceKm}
                   onToggleFavorite={user ? toggleFavorite : undefined}
-                  isFavorite={favoriteIds.has(bag.merchant_id)}
-                  rating={ratings[bag.merchant_id]}
+                  isFavorite={favoriteIds.has(bag.location_id)}
+                  rating={ratings[bag.location_id]}
                 />
               </div>
             ))}
@@ -529,8 +540,8 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
                 onOpenDetail={setViewingDetail}
                 distanceKm={bag.distanceKm}
                 onToggleFavorite={user ? toggleFavorite : undefined}
-                isFavorite={favoriteIds.has(bag.merchant_id)}
-                rating={ratings[bag.merchant_id]}
+                isFavorite={favoriteIds.has(bag.location_id)}
+                rating={ratings[bag.location_id]}
               />
             ))}
             {/* Mélangés directement dans la grille, comme des vrais paniers
