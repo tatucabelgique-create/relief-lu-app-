@@ -93,9 +93,7 @@ export default function BagCard({ bag, onReserve, onToggleFavorite, isFavorite, 
               className={`favorite-btn-inline ${isFavorite ? "active" : ""}`}
               onClick={(e) => {
                 e.stopPropagation();
-                // Favoris par point de vente, pas par entité (v45) —
-                // location_id a la même valeur que merchant_id aujourd'hui.
-                onToggleFavorite(bag.location_id);
+                onToggleFavorite(bag.merchant_id);
               }}
             >
               {isFavorite ? "♥" : "♡"}

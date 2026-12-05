@@ -33,19 +33,11 @@ function RecenterOnChange({ lat, lng }) {
 export default function MapView({ bags, userPos, invalidateKey }) {
   const { t } = useI18n();
 
-  // Regroupe par point de vente (bag.location_id), pas par entité
-  // (bag.merchant_id) : une enseigne à plusieurs adresses sous un seul
-  // compte (voir merchant_locations, v45) aurait sinon vu tous ses paniers
-  // fusionner sur une seule épingle, à la position du premier bag rencontré
-  // — faux dès qu'une entité a plus d'un point de vente (le cas visé par ce
-  // projet, PAUL notamment), même si ça ne se voyait pas encore aujourd'hui
-  // (Golden Bean reste 2 comptes séparés tant que la Phase 4 du plan n'a
-  // pas eu lieu).
   const merchants = {};
   for (const bag of bags) {
     const m = bag.merchants;
     if (!m || m.lat == null || m.lng == null) continue;
-    const id = bag.location_id;
+    const id = bag.merchant_id;
     if (!merchants[id]) merchants[id] = { ...m, merchantId: id, bags: [] };
     merchants[id].bags.push(bag);
   }
