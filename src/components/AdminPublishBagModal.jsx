@@ -40,13 +40,8 @@ export default function AdminPublishBagModal({ merchant, onClose, onPublished })
   const [merchantBags, setMerchantBags] = useState([]);
   const [cancellingId, setCancellingId] = useState(null);
 
-  // merchant.locationId n'existe que si "merchant" vient de listMerchants()
-  // (voir merchants.js, v45) ; sinon merchant.id EST déjà l'id du point de
-  // vente principal — même repli qu'ailleurs dans l'app (PublicView.jsx).
-  const locationId = merchant.locationId ?? merchant.id;
-
   async function refreshBags() {
-    setMerchantBags(await loadMerchantBags(locationId));
+    setMerchantBags(await loadMerchantBags(merchant.id));
   }
 
   async function handleCancel(bagId) {
@@ -188,7 +183,6 @@ export default function AdminPublishBagModal({ merchant, onClose, onPublished })
     try {
       const newBag = await publishBag({
         merchant_id: merchant.id,
-        location_id: locationId,
         title: form.title.trim(),
         category: form.category,
         description: form.desc.trim(),

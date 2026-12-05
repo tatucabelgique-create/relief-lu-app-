@@ -2,9 +2,8 @@ import { useEffect, useState } from "react";
 import { useI18n } from "../lib/i18n.jsx";
 import { supabase } from "../lib/supabase";
 import { geocodeAddress } from "../lib/geolocation";
-import { updateMerchantCoordinates, getMerchantLocations } from "../lib/merchants";
+import { updateMerchantCoordinates } from "../lib/merchants";
 import { loadMerchantBags, publishBag, uploadBagPhoto } from "../lib/bags";
-import AddLocationForm from "./AddLocationForm.jsx";
 import { getRecentSoldCount } from "../lib/merchantStats";
 import { notifyNewBag } from "../lib/notify";
 import { getErrorMessage } from "../lib/auth";
@@ -86,28 +85,8 @@ export default function MerchantDashboard({ user, merchant, onMerchantChanged })
   // chaque jour et reste donc toujours à saisir à la main.
   const [templates, setTemplates] = useState([]);
 
-  // Phase 3 (plusieurs points de vente sous une seule entité) : chaque
-  // point de vente gère ses propres paniers séparément (voir loadMerchantBags,
-  // v45) — les stats/seuil de prix dynamique restent agrégés au niveau
-  // entité (merchantStats.js, inchangé). selectedLocationId démarre sur
-  // user.id : pour une entité à un seul point de vente (le cas de tout le
-  // monde aujourd'hui), c'est déjà son id puisque la migration v45 a
-  // réutilisé le même id pour le premier point de vente de chacun.
-  const [locations, setLocations] = useState([]);
-  const [selectedLocationId, setSelectedLocationId] = useState(user.id);
-  const [addingLocation, setAddingLocation] = useState(false);
-
-  useEffect(() => {
-    getMerchantLocations(user.id).then((locs) => {
-      setLocations(locs);
-      if (locs.length && !locs.some((l) => l.id === selectedLocationId)) {
-        setSelectedLocationId(locs[0].id);
-      }
-    });
-  }, [user.id]);
-
   async function refreshMyBags() {
-    setMyBags(await loadMerchantBags(selectedLocationId));
+    setMyBags(await loadMerchantBags(user.id));
     setStatsKey((k) => k + 1);
   }
 
@@ -126,7 +105,7 @@ export default function MerchantDashboard({ user, merchant, onMerchantChanged })
         .then(setRecentSoldCount)
         .catch(() => {}); // best-effort : le prix conseillé retombe sur -70% par défaut si l'appel échoue
     }
-  }, [user.id, merchant?.dynamic_pricing_threshold, selectedLocationId]);
+  }, [user.id, merchant?.dynamic_pricing_threshold]);
 
   // Sans ça, une réservation client (qui décrémente quantity_left) ne se
   // reflétait ici qu'après un rechargement manuel de la page — même pattern
@@ -142,15 +121,15 @@ export default function MerchantDashboard({ user, merchant, onMerchantChanged })
   // et on ignore ceux qui ne nous concernent pas.
   useEffect(() => {
     const channel = supabase
-      .channel(`merchant-bags-${selectedLocationId}`)
+      .channel(`merchant-bags-${user.id}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "bags" }, (payload) => {
         const row = payload.new?.id ? payload.new : payload.old;
-        if (row?.location_id === selectedLocationId) refreshMyBags();
+        if (row?.merchant_id === user.id) refreshMyBags();
       })
       .subscribe();
 
     return () => supabase.removeChannel(channel);
-  }, [selectedLocationId]);
+  }, [user.id]);
 
   function set(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -348,11 +327,12 @@ export default function MerchantDashboard({ user, merchant, onMerchantChanged })
 
     try {
       const newBag = await publishBag({
-        // merchant_id = l'entité (pour les stats/seuil de prix dynamique
-        // agrégés, voir merchantStats.js, inchangé) ; location_id = le
-        // point de vente sélectionné dans le sélecteur ci-dessous (Phase 3).
+        // merchant_id reste "not null" en base (pas encore retiré, voir
+        // v45) — location_id est la vraie colonne lue par bags.js
+        // désormais ; même valeur tant qu'une entité n'a qu'un seul point
+        // de vente (Phase 3 ajoutera un vrai sélecteur).
         merchant_id: user.id,
-        location_id: selectedLocationId,
+        location_id: user.id,
         title: form.title.trim(),
         category: form.category,
         description: form.desc.trim(),
@@ -424,43 +404,6 @@ export default function MerchantDashboard({ user, merchant, onMerchantChanged })
             setEditingInfo(false);
             onMerchantChanged();
           }}
-        />
-      )}
-
-      {/* Un commerçant déjà vérifié peut ajouter d'autres points de vente
-          sous la même entité (même compte Stripe, même commission) sans
-          repasser par une vérification admin — verified reste au niveau
-          entité (voir merchants.js/v45), donc tout nouveau point de vente
-          en hérite automatiquement. */}
-      {merchant?.verified && !addingLocation && (
-        <div className="panel">
-          <h2>{t("merchant.locations.title")}</h2>
-          {locations.length > 1 && (
-            <div className="field">
-              <label>{t("merchant.locations.select")}</label>
-              <select value={selectedLocationId} onChange={(e) => setSelectedLocationId(e.target.value)}>
-                {locations.map((loc) => (
-                  <option key={loc.id} value={loc.id}>
-                    {loc.business_name} — {loc.city}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-          <button className="btn secondary small" onClick={() => setAddingLocation(true)}>
-            {t("merchant.locations.add")}
-          </button>
-        </div>
-      )}
-      {merchant?.verified && addingLocation && (
-        <AddLocationForm
-          merchantId={user.id}
-          onDone={(newLoc) => {
-            setLocations((list) => [...list, newLoc]);
-            setSelectedLocationId(newLoc.id);
-            setAddingLocation(false);
-          }}
-          onCancel={() => setAddingLocation(false)}
         />
       )}
 
@@ -629,11 +572,6 @@ export default function MerchantDashboard({ user, merchant, onMerchantChanged })
 
       <div className="panel">
         <h2>{t("merchant.mine")}</h2>
-        {locations.length > 1 && (
-          <p className="page-sub" style={{ marginTop: -8, marginBottom: 12 }}>
-            {locations.find((l) => l.id === selectedLocationId)?.business_name}
-          </p>
-        )}
         {!myBags.length ? (
           <span className="page-sub">{t("merchant.none")}</span>
         ) : (
