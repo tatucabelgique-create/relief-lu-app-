@@ -45,7 +45,14 @@ export async function geocodeAddress(address, postalCode, city) {
   // Luxembourg-Ville" → trouvé instantanément. D'où des commerçants restés
   // sans lat/lng depuis l'inscription, jamais signalé à personne.
   const cleanPostalCode = postalCode?.replace(/^L-/i, "");
-  const query = [address, [cleanPostalCode, city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  // "Luxembourg-Ville" (nom utilisé partout ailleurs dans l'app pour la
+  // capitale) renvoie zéro résultat sur Nominatim -- seul "Luxembourg" (le
+  // nom reconnu par OpenStreetMap) fonctionne. Testé en direct sur
+  // l'inscription de PAUL Kirchberg : "...2721 Luxembourg-Ville" → aucun
+  // résultat, "...2721 Luxembourg" → trouvé instantanément. Cassait le
+  // géocodage de toute nouvelle inscription dans la capitale.
+  const cleanCity = city?.replace(/-ville$/i, "");
+  const query = [address, [cleanPostalCode, cleanCity].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   if (!query) return null;
   // countrycodes=lu : sans ça, un nom de rue générique (ex: "Place de la
   // Gare", trouvée aussi en Belgique) peut matcher le mauvais pays sans
