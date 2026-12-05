@@ -327,12 +327,7 @@ export default function MerchantDashboard({ user, merchant, onMerchantChanged })
 
     try {
       const newBag = await publishBag({
-        // merchant_id reste "not null" en base (pas encore retiré, voir
-        // v45) — location_id est la vraie colonne lue par bags.js
-        // désormais ; même valeur tant qu'une entité n'a qu'un seul point
-        // de vente (Phase 3 ajoutera un vrai sélecteur).
         merchant_id: user.id,
-        location_id: user.id,
         title: form.title.trim(),
         category: form.category,
         description: form.desc.trim(),
