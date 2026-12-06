@@ -483,21 +483,6 @@
   .cookie-toggle.on .cookie-toggle-knob{transform:translateX(18px);}
   .cookie-section-text{font-size:13px; color:var(--paper-dim); line-height:1.5; margin:0;}
 
-  /* Remplace la bulle flottante par défaut de Tawk.to (qui s'affiche dès que
-     son script est chargé, donc dès la page vue si on la laissait charger
-     au démarrage) par un point d'entrée explicite : le script Tawk.to n'est
-     chargé qu'au premier clic ici (voir __loadTawkChat plus bas), jamais
-     avant — cohérent avec le texte de la politique de confidentialité qui
-     dit déjà "cookies Tawk.to déposés seulement si vous nous contactez via
-     la bulle de discussion". */
-  .chat-fab{
-    position:fixed; right:16px; bottom:16px; z-index:70;
-    width:52px; height:52px; border-radius:50%; border:none; cursor:pointer;
-    background:var(--honey); color:var(--navy);
-    display:flex; align-items:center; justify-content:center;
-    box-shadow:0 6px 20px rgba(0,0,0,0.3);
-  }
-  .chat-fab:hover{background:#f0b862;}
   .cookie-modal-footnote{font-size:12px; color:var(--paper-dim); line-height:1.5; margin:18px 0 0;}
   .cookie-modal-footnote a{color:var(--honey); text-decoration:underline;}
   .cookie-modal-actions{display:flex; gap:10px; margin-top:18px;}
@@ -554,6 +539,49 @@
   .merchant-faq summary::after{content:"+"; color:var(--honey); font-size:22px; flex-shrink:0;}
   .merchant-faq details[open] summary::after{content:"–";}
   .merchant-faq p{color:var(--paper-dim); font-size:15px; line-height:1.6; margin:12px 0 0;}
+
+  .faq-fab{
+    position:fixed; right:16px; bottom:16px; z-index:70;
+    width:52px; height:52px; border-radius:50%; border:none; cursor:pointer;
+    background:var(--honey); color:var(--navy);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 20px rgba(0,0,0,0.3);
+  }
+  .faq-fab:hover{background:#f0b862;}
+  .faq-panel{
+    position:fixed; right:16px; bottom:80px; z-index:71;
+    width:330px; max-width:calc(100vw - 32px); max-height:min(520px, calc(100vh - 110px));
+    background:var(--navy-2); border:1px solid rgba(239,230,211,0.14); border-radius:16px;
+    box-shadow:0 12px 30px rgba(0,0,0,0.45);
+    display:flex; flex-direction:column; overflow:hidden;
+    opacity:0; transform:translateY(12px) scale(0.98); pointer-events:none;
+    transition:opacity .18s ease, transform .18s ease;
+  }
+  .faq-panel.open{opacity:1; transform:translateY(0) scale(1); pointer-events:auto;}
+  .faq-panel-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 18px; font-family:'Fraunces', serif; font-weight:600; font-size:16px;
+    border-bottom:1px solid rgba(239,230,211,0.14); flex-shrink:0;
+  }
+  .faq-panel-close{background:none; border:none; color:var(--paper-dim); font-size:22px; line-height:1; cursor:pointer; padding:0 4px;}
+  .faq-panel-close:hover{color:var(--paper);}
+  .faq-panel-body{padding:4px 18px 16px; overflow-y:auto;}
+  .faq-panel-body details{border-top:1px solid rgba(239,230,211,0.14); padding:13px 0;}
+  .faq-panel-body details:first-child{border-top:none;}
+  .faq-panel-body summary{
+    font-family:'Fraunces', serif; font-weight:600; font-size:14.5px; cursor:pointer;
+    list-style:none; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .faq-panel-body summary::-webkit-details-marker{display:none;}
+  .faq-panel-body summary::after{content:"+"; color:var(--honey); font-size:18px; flex-shrink:0;}
+  .faq-panel-body details[open] summary::after{content:"–";}
+  .faq-panel-body p{color:var(--paper-dim); font-size:13.5px; line-height:1.55; margin:10px 0 0;}
+  .faq-panel-fallback{font-size:12.5px; color:var(--paper-dim); line-height:1.5; margin:16px 0 0; padding-top:14px; border-top:1px solid rgba(239,230,211,0.14);}
+  .faq-panel-fallback a{color:var(--honey);}
+  @media (max-width:480px){
+    .faq-panel{right:8px; bottom:76px; width:calc(100vw - 16px);}
+    .faq-fab{right:12px; bottom:12px;}
+  }
 
   @media (max-width:720px){
     .merchant-steps{grid-template-columns:1fr;}
@@ -1157,9 +1185,38 @@
     </footer>
   </div>
 
-  <button type="button" class="chat-fab" id="chat-fab" aria-label="Discuter avec nous">
+  <button type="button" class="faq-fab" id="faq-fab" aria-label="Aide" aria-expanded="false" aria-controls="faq-panel">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4V5z" stroke-linejoin="round"/></svg>
   </button>
+  <div class="faq-panel" id="faq-panel" role="dialog" aria-label="Questions fréquentes">
+    <div class="faq-panel-head">
+      <span data-i18n="faqBot.title">Besoin d'aide ?</span>
+      <button type="button" class="faq-panel-close" id="faq-panel-close" aria-label="Fermer">&times;</button>
+    </div>
+    <div class="faq-panel-body">
+      <details>
+        <summary data-i18n="faqBot.q1">Comment fonctionne relief.lu ?</summary>
+        <p data-i18n="faqBot.a1">Parcourez les paniers disponibles autour de vous, réservez et réglez votre commande en quelques clics sur l'application, puis récupérez votre sachet en boutique sur le créneau indiqué.</p>
+      </details>
+      <details>
+        <summary data-i18n="faqBot.q2">Quels sont les moyens de paiement acceptés ?</summary>
+        <p data-i18n="faqBot.a2">Le règlement s'effectue directement en ligne de manière sécurisée au moment de votre réservation. Aucun paiement n'est à prévoir sur place lors du retrait.</p>
+      </details>
+      <details>
+        <summary data-i18n="faqBot.q3">Comment récupérer ma commande en boutique ?</summary>
+        <p data-i18n="faqBot.a3">Présentez-vous en boutique durant le créneau indiqué muni de votre code de retrait. Le commerçant le valide instantanément sur son espace et vous remet votre panier en toute simplicité.</p>
+      </details>
+      <details>
+        <summary data-i18n="faqBot.q4">Je suis commerçant, comment devenir partenaire ?</summary>
+        <p data-i18n="faqBot.a4">Cliquez simplement sur le bouton "Inscrivez votre commerce" en haut de page : l'inscription ne prend que quelques minutes.</p>
+      </details>
+      <details>
+        <summary data-i18n="faqBot.q5">Puis-je modifier ou annuler ma réservation ?</summary>
+        <p data-i18n="faqBot.a5">Oui, jusqu'à 2 heures avant le début du créneau de retrait. Vous pouvez annuler directement depuis votre compte pour obtenir un remboursement intégral. Passé ce délai, le commerçant a déjà préparé votre panier : l'annulation n'est donc plus possible. En revanche, si le commerçant doit annuler de son côté, vous êtes remboursé automatiquement.</p>
+      </details>
+      <p class="faq-panel-fallback"><span data-i18n="faqBot.fallback">Vous ne trouvez pas votre réponse ? Contactez-nous à</span> <a href="mailto:contact@relief.lu">contact@relief.lu</a>.</p>
+    </div>
+  </div>
 
   <div class="cookie-overlay" id="cookie-overlay">
     <div class="cookie-modal">
@@ -1251,6 +1308,18 @@
       "merchantFaq.a3": "Vous avez le choix. Vous précisez simplement pour chaque sachet si vous fournissez le sac ou si le client doit apporter le sien.",
       "merchantFaq.q4": "Comment s'assurer qu'il s'agit du bon client ?",
       "merchantFaq.a4": "Le client vous montre son code de retrait. Vous le renseignez dans votre espace partenaire et l'application affiche immédiatement sa réservation correspondante, sans aucun risque de confusion.",
+      "faqBot.title": "Besoin d'aide ?",
+      "faqBot.q1": "Comment fonctionne relief.lu ?",
+      "faqBot.a1": "Parcourez les paniers disponibles autour de vous, réservez et réglez votre commande en quelques clics sur l'application, puis récupérez votre sachet en boutique sur le créneau indiqué.",
+      "faqBot.q2": "Quels sont les moyens de paiement acceptés ?",
+      "faqBot.a2": "Le règlement s'effectue directement en ligne de manière sécurisée au moment de votre réservation. Aucun paiement n'est à prévoir sur place lors du retrait.",
+      "faqBot.q3": "Comment récupérer ma commande en boutique ?",
+      "faqBot.a3": "Présentez-vous en boutique durant le créneau indiqué muni de votre code de retrait. Le commerçant le valide instantanément sur son espace et vous remet votre panier en toute simplicité.",
+      "faqBot.q4": "Je suis commerçant, comment devenir partenaire ?",
+      "faqBot.a4": "Cliquez simplement sur le bouton \"Inscrivez votre commerce\" en haut de page : l'inscription ne prend que quelques minutes.",
+      "faqBot.q5": "Puis-je modifier ou annuler ma réservation ?",
+      "faqBot.a5": "Oui, jusqu'à 2 heures avant le début du créneau de retrait. Vous pouvez annuler directement depuis votre compte pour obtenir un remboursement intégral. Passé ce délai, le commerçant a déjà préparé votre panier : l'annulation n'est donc plus possible. En revanche, si le commerçant doit annuler de son côté, vous êtes remboursé automatiquement.",
+      "faqBot.fallback": "Vous ne trouvez pas votre réponse ? Contactez-nous à",
       "merchantLogowall.label": "Ils sont déjà sur relief.lu",
       "merchantLogowall.soon": "Bientôt",
       "how.eyebrow": "Comment ça marche",
@@ -1366,6 +1435,18 @@
       "merchantFaq.a3": "Der Behälter wird immer gestellt. Bei der Tasche entscheidest du — pro Beutel angegeben.",
       "merchantFaq.q4": "Woher weiß ich, dass es der richtige Kunde ist?",
       "merchantFaq.a4": "Er zeigt dir einen Code. Du gibst ihn ein, die App findet seine Reservierung.",
+      "faqBot.title": "Eine Frage?",
+      "faqBot.q1": "Wie funktioniert's?",
+      "faqBot.a1": "Du durchstöberst die verfügbaren Tüten in deiner Nähe, reservierst und bezahlst direkt in der App und holst deine Tüte dann im Laden zur angegebenen Zeit ab.",
+      "faqBot.q2": "Wie bezahle ich?",
+      "faqBot.a2": "Die Bezahlung erfolgt direkt in der App bei der Reservierung. Manche Geschäfte akzeptieren auch Barzahlung bei der Abholung — das steht dann beim Angebot.",
+      "faqBot.q3": "Wie hole ich meine Tüte ab?",
+      "faqBot.a3": "Gehe zur angegebenen Zeit ins Geschäft und zeige deinen Abholcode: er wird eingegeben und deine Reservierung erscheint sofort.",
+      "faqBot.q4": "Ich bin Händler, wie kann ich mitmachen?",
+      "faqBot.a4": "Melde dein Geschäft direkt über den Button \"Geschäft registrieren\" oben an — dauert nur wenige Minuten.",
+      "faqBot.q5": "Kann ich meine Reservierung stornieren?",
+      "faqBot.a5": "Ja, bis zu 2 Stunden vor der Abholzeit, direkt über dein Konto — du wirst vollständig erstattet. Danach ist keine Stornierung mehr möglich: das Geschäft hat deine Tüte schon zurückgelegt. Storniert das Geschäft, wirst du automatisch erstattet.",
+      "faqBot.fallback": "Deine Frage ist nicht dabei? Schreib uns an",
       "merchantLogowall.label": "Bereits auf relief.lu",
       "merchantLogowall.soon": "Demnächst",
       "how.eyebrow": "So funktioniert's",
@@ -1481,6 +1562,18 @@
       "merchantFaq.a3": "The container is always provided. For the bag, it's up to you — set per listing.",
       "merchantFaq.q4": "How do I know it's the right customer?",
       "merchantFaq.a4": "They show you a code. You type it in, the app finds their reservation.",
+      "faqBot.title": "Got a question?",
+      "faqBot.q1": "How does it work?",
+      "faqBot.a1": "You browse available bags near you, reserve and pay directly in the app, then pick up your bag in store at the time slot shown.",
+      "faqBot.q2": "How do I pay?",
+      "faqBot.a2": "Payment happens directly in the app when you reserve. Some merchants also accept cash on pickup — that's shown on the offer when it's available.",
+      "faqBot.q3": "How do I pick up my bag?",
+      "faqBot.a3": "Head to the merchant at the time slot shown and show your pickup code: they enter it and your reservation appears instantly, no mix-ups.",
+      "faqBot.q4": "I'm a merchant, how do I join relief.lu?",
+      "faqBot.a4": "Register your business directly from the \"Register your business\" button at the top of the page — it takes a few minutes.",
+      "faqBot.q5": "Can I cancel my reservation?",
+      "faqBot.a5": "Yes, up to 2 hours before the pickup slot, directly from your account — you'll be fully refunded. After that, cancellation is no longer possible: the merchant has already set your bag aside. If the merchant cancels, you're refunded automatically.",
+      "faqBot.fallback": "Don't see your question? Email us at",
       "merchantLogowall.label": "Already on relief.lu",
       "merchantLogowall.soon": "Coming soon",
       "how.eyebrow": "How it works",
@@ -1597,6 +1690,35 @@
       if (panel.classList.contains('open')) positionPanel();
     });
     panel.querySelectorAll('a').forEach(a => a.addEventListener('click', closePanel));
+  })();
+
+  // Bot FAQ (remplace le chat Tawk.to, désactivé) : panneau simple de
+  // questions/réponses pré-écrites, pensé pour être branché plus tard sur
+  // un vrai moteur de réponse sans changer ce balisage.
+  (function(){
+    const fab = document.getElementById('faq-fab');
+    const panel = document.getElementById('faq-panel');
+    const closeBtn = document.getElementById('faq-panel-close');
+    if (!fab || !panel || !closeBtn) return;
+    function closePanel(){
+      panel.classList.remove('open');
+      fab.setAttribute('aria-expanded', 'false');
+    }
+    function openPanel(){
+      panel.classList.add('open');
+      fab.setAttribute('aria-expanded', 'true');
+    }
+    fab.addEventListener('click', function(e){
+      e.stopPropagation();
+      if (panel.classList.contains('open')) closePanel(); else openPanel();
+    });
+    closeBtn.addEventListener('click', closePanel);
+    document.addEventListener('click', function(e){
+      if (panel.classList.contains('open') && !panel.contains(e.target) && e.target !== fab) closePanel();
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape') closePanel();
+    });
   })();
 
   // Accordéon du footer — une seule ligne de catégories, chaque clic déplie son contenu vers le haut
@@ -1916,34 +2038,6 @@
     cookieOverlay.classList.add('open');
   }
 </script>
-<!--Start of Tawk.to Script-->
-<script type="text/javascript">
-var Tawk_API=Tawk_API||{};
-// Chargé uniquement au premier clic sur le bouton de chat (#chat-fab),
-// jamais au chargement de la page — voir le commentaire sur .chat-fab plus
-// haut. onLoad ouvre directement le chat : le clic qui a déclenché le
-// chargement doit aboutir à un chat ouvert, pas juste à une bulle fermée.
-window.__loadTawkChat = function () {
-  if (window.__tawkLoading) return;
-  window.__tawkLoading = true;
-  Tawk_API.onLoad = function () { Tawk_API.maximize(); };
-  var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-s1.async=true;
-s1.src='https://embed.tawk.to/6a8ea330dcccab344b66e1d7/1k0uiqtmr';
-s1.charset='UTF-8';
-s1.setAttribute('crossorigin','*');
-s0.parentNode.insertBefore(s1,s0);
-};
-
-document.getElementById('chat-fab').addEventListener('click', function () {
-  if (window.Tawk_API && window.Tawk_API.toggle) {
-    window.Tawk_API.toggle();
-  } else {
-    window.__loadTawkChat();
-  }
-});
-</script>
-<!--End of Tawk.to Script-->
 
 <!-- Vraie carte Leaflet du hero (spec du 2026-12-05). CDN, pas npm : cette
      page est statique (voir vite.config.js, index.html est une entrée

@@ -30,38 +30,5 @@
 <body>
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
-  <!--Start of Tawk.to Script-->
-  <script type="text/javascript">
-  var Tawk_API=Tawk_API||{};
-  // Chargé uniquement au premier clic sur l'onglet "Aide" (voir
-  // BottomNav.jsx/openChat), jamais au chargement de la page — avant ce
-  // changement le script se chargeait pour TOUT visiteur dès l'arrivée sur
-  // l'app, avant tout consentement, ce qui contredisait le texte de la
-  // politique de confidentialité ("cookies Tawk.to déposés seulement si
-  // vous nous contactez via la bulle de discussion", voir LegalModal.jsx).
-  // onLoad appelle maximize() plutôt que de laisser le widget dans son état
-  // par défaut : le premier clic doit ouvrir directement le chat, pas
-  // juste faire apparaître la bulle fermée.
-  window.__loadTawkChat = function () {
-    if (window.__tawkLoading) return;
-    window.__tawkLoading = true;
-    Tawk_API.onLoad = function () {
-      Tawk_API.maximize();
-    };
-    Tawk_API.onChatMinimized = function () {
-      Tawk_API.hideWidget();
-    };
-    Tawk_API.onChatHidden = function () {
-      Tawk_API.hideWidget();
-    };
-    var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-    s1.async=true;
-    s1.src='https://embed.tawk.to/6a8ea330dcccab344b66e1d7/1k0uiqtmr';
-    s1.charset='UTF-8';
-    s1.setAttribute('crossorigin','*');
-    s0.parentNode.insertBefore(s1,s0);
-  };
-  </script>
-  <!--End of Tawk.to Script-->
 </body>
 </html>

@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useI18n } from "../lib/i18n.jsx";
+import HelpFaqModal from "./HelpFaqModal.jsx";
 
 // Icônes ligne simples (pas de dépendance externe), même esprit que la barre
 // du bas de TGTG : Découvrir / Favoris / Espace commerçant / Profil.
@@ -45,27 +47,16 @@ const icons = {
   ),
 };
 
-// Ouvre le widget Tawk.to. Le script n'est jamais chargé au démarrage de
-// l'app (voir app.html) — seul ce premier clic le charge (__loadTawkChat,
-// qui ouvre directement le chat une fois prêt) ; les clics suivants
-// basculent juste le widget déjà en place.
-function openChat() {
-  if (window.Tawk_API?.toggle) {
-    window.Tawk_API.toggle();
-  } else {
-    window.__loadTawkChat?.();
-  }
-}
-
 export default function BottomNav({ view, onNavigate }) {
   const { t } = useI18n();
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const items = [
     { key: "public", icon: "discover", label: t("nav.bottom.discover") },
     { key: "browse", icon: "search", label: t("nav.bottom.browse") },
     { key: "favorites", icon: "heart", label: t("nav.favorites") },
     { key: "merchant", icon: "store", label: t("nav.bottom.merchant") },
-    { key: "help", icon: "chat", label: t("nav.bottom.help"), action: openChat },
+    { key: "help", icon: "chat", label: t("nav.bottom.help"), action: () => setHelpOpen(true) },
     { key: "account", icon: "profile", label: t("nav.bottom.account") },
   ];
 
@@ -81,6 +72,7 @@ export default function BottomNav({ view, onNavigate }) {
           <span>{item.label}</span>
         </button>
       ))}
+      {helpOpen && <HelpFaqModal onClose={() => setHelpOpen(false)} />}
     </nav>
   );
 }
