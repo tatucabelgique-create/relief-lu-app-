@@ -48,8 +48,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,560;9..144,680&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <!-- Leaflet pour la vraie carte interactive du hero (voir plus bas, juste
      avant </body>, pour l'init JS) — chargé en CDN comme Supabase sur cette
-     même page, puisque index.html est statique (pas de bundle npm ici). -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+     même page, puisque index.html est statique (pas de bundle npm ici).
+     Chargée en preload+swap (pas en <link rel="stylesheet"> direct) : un
+     stylesheet classique bloque le premier rendu de toute la page le temps
+     du téléchargement — mesuré à ~1s perdu par Lighthouse sur relief.lu
+     pour ce seul fichier de 4ko. La carte n'a besoin de ce CSS qu'au
+     moment où son JS s'exécute (voir plus bas), pas avant. -->
+<link rel="preload" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" as="style" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""></noscript>
 <style>
   :root{
     --navy:#16232C;
@@ -1944,7 +1950,7 @@ document.getElementById('chat-fab').addEventListener('click', function () {
      Vite séparée de app.html, sans build React). -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-(function () {
+function initHeroMap() {
   var mapEl = document.getElementById('hero-map');
   if (!mapEl || typeof L === 'undefined') return;
 
@@ -2097,7 +2103,18 @@ document.getElementById('chat-fab').addEventListener('click', function () {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () { map.invalidateSize(); fitToMarkers(); deconflictPins(); }, 150);
   });
-})();
+}
+
+// Carte purement illustrative, pas critique au premier rendu : on la
+// construit quand le thread principal est libre plutôt que pendant le
+// chargement initial (sinon elle entre en concurrence avec le rendu du
+// texte du hero et dégrade le LCP/TBT — mesuré via Lighthouse sur
+// relief.lu après la mise en prod de cette carte).
+if ('requestIdleCallback' in window) {
+  requestIdleCallback(initHeroMap, { timeout: 200 });
+} else {
+  setTimeout(initHeroMap, 1);
+}
 </script>
 </body>
 </html>
