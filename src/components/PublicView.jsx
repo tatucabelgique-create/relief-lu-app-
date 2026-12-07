@@ -72,9 +72,21 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
   const [newMerchants, setNewMerchants] = useState([]);
 
   async function refresh() {
-    setBags(await loadActiveBags());
-    setSoldOutToday(await loadSoldOutToday());
-    setNewMerchants(await loadMerchantsWithoutActiveBag());
+    // Les 3 requêtes sont indépendantes — les lancer en parallèle plutôt
+    // qu'en séquence évite surtout qu'un 2e/3e lot de cartes arrive après
+    // coup dans #discover-results et redécale la page une seconde fois
+    // (voir l'audit CLS du 2026-12-07 : le squelette de chargement ne
+    // couvrait que la 1ère vague, "bags", pas "newMerchants" arrivant
+    // ensuite). En les groupant, le squelette ne disparaît qu'une fois
+    // tout le contenu final connu, en un seul rendu.
+    const [activeBags, soldOut, merchantsWithoutBag] = await Promise.all([
+      loadActiveBags(),
+      loadSoldOutToday(),
+      loadMerchantsWithoutActiveBag(),
+    ]);
+    setBags(activeBags);
+    setSoldOutToday(soldOut);
+    setNewMerchants(merchantsWithoutBag);
   }
 
   useEffect(() => {
@@ -517,7 +529,7 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
         {bags === null ? (
           <>
             <span className="sr-only" role="status">{t("public.loading")}</span>
-            {Array.from({ length: 6 }).map((_, i) => <BagCardSkeleton key={i} />)}
+            {Array.from({ length: 9 }).map((_, i) => <BagCardSkeleton key={i} />)}
           </>
         ) : (
           <>
