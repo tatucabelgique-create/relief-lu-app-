@@ -260,11 +260,26 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
   }, [soldOutToday, userPos]);
 
   const newMerchantsWithDistance = useMemo(() => {
-    return newMerchants.map((m) => ({
+    let list = newMerchants.map((m) => ({
       ...m,
       distanceKm: userPos && m.lat != null ? haversineKm(userPos.lat, userPos.lng, m.lat, m.lng) : null,
     }));
-  }, [newMerchants, userPos]);
+
+    // Même recherche texte que pour les sachets (ville/nom commerçant) — sans
+    // ça, un lien "Villes" du footer vers une ville sans sachet actif (ex:
+    // Steinfort) affichait quand même les nouveaux commerçants de TOUT le
+    // Luxembourg à la place du message vide, ce qui n'a aucun rapport avec la
+    // ville recherchée (trouvé en testant ce lien, 2026-12-07).
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
+      list = list.filter((m) => {
+        const city = m.city?.toLowerCase();
+        return m.business_name?.toLowerCase().includes(q) || (city && (city.includes(q) || q.includes(city)));
+      });
+    }
+
+    return list;
+  }, [newMerchants, userPos, search]);
 
   // false = carte + feuille en aperçu (façon TGTG par défaut) ; true = liste
   // plein écran, carte masquée, bouton flottant "Carte" pour y revenir.
@@ -533,7 +548,7 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
           </>
         ) : (
           <>
-            {!filtered.length && !newMerchants.length && <div className="empty">{t("public.empty")}</div>}
+            {!filtered.length && !newMerchantsWithDistance.length && <div className="empty">{t("public.empty")}</div>}
             {filtered.map((bag) => (
               <BagCard
                 key={bag.id}
