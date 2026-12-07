@@ -8,6 +8,7 @@ import { haversineKm, loadSavedPosition, locate, savePosition, reverseGeocode } 
 import { useFavorites } from "../lib/favorites";
 import { getMerchantRatings } from "../lib/reviews";
 import BagCard, { isToday, isTomorrow } from "./BagCard.jsx";
+import BagCardSkeleton from "./BagCardSkeleton.jsx";
 import MerchantPlaceholderCard from "./MerchantPlaceholderCard.jsx";
 // Chargé à la demande — embarque Leaflet et la génération de QR code,
 // inutiles tant qu'aucune fiche sachet n'est ouverte (voir l'audit
@@ -514,7 +515,10 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
 
       <div className="grid" id="discover-results">
         {bags === null ? (
-          <div className="empty">{t("public.loading")}</div>
+          <>
+            <span className="sr-only" role="status">{t("public.loading")}</span>
+            {Array.from({ length: 6 }).map((_, i) => <BagCardSkeleton key={i} />)}
+          </>
         ) : (
           <>
             {!filtered.length && !newMerchants.length && <div className="empty">{t("public.empty")}</div>}
