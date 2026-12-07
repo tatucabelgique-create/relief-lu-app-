@@ -1,5 +1,6 @@
 // @ts-check — typage JS allégé (voir audit sécurité 2026-11-29, pas de TypeScript sur ce projet) : purement informatif pour l'éditeur, n'affecte ni le build Vite ni le comportement.
 import { supabase } from "./supabase";
+import { resizeImageFile } from "./imageResize";
 
 // Ne crée plus de fiche commerçant juste en visitant "Espace commerçant" —
 // n'importe quel compte client qui jetait un œil sur cette section devenait
@@ -106,6 +107,7 @@ export async function updateMerchantAsAdmin(merchantId, patch) {
 // Réutilise le bucket "bag-photos" (déjà public, déjà autorisé en écriture
 // pour les commerçants connectés) plutôt que d'en créer un dédié.
 export async function uploadMerchantLogo(userId, file) {
+  file = await resizeImageFile(file, { maxDimension: 512, keepTransparency: true });
   const path = `${userId}/logo-${Date.now()}-${file.name}`;
   const { error } = await supabase.storage.from("bag-photos").upload(path, file);
   if (error) throw error;
@@ -120,6 +122,7 @@ export async function uploadMerchantLogo(userId, file) {
 // schema-v27-merchant-banner.sql et BagCard.jsx qui l'utilise en repli
 // quand bag.image_url est vide).
 export async function uploadMerchantBanner(userId, file) {
+  file = await resizeImageFile(file);
   const path = `${userId}/banner-${Date.now()}-${file.name}`;
   const { error } = await supabase.storage.from("bag-photos").upload(path, file);
   if (error) throw error;

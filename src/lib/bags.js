@@ -1,5 +1,6 @@
 // @ts-check — typage JS allégé (voir audit sécurité 2026-11-29, pas de TypeScript sur ce projet) : purement informatif pour l'éditeur, n'affecte ni le build Vite ni le comportement.
 import { supabase } from "./supabase";
+import { resizeImageFile } from "./imageResize";
 
 // Montre TOUT commerçant vérifié qui n'a pas de sachet en vente là, tout de
 // suite — un tout nouveau partenaire qui n'a encore rien publié, aussi bien
@@ -103,6 +104,7 @@ export async function loadMerchantBags(merchantId) {
 }
 
 export async function uploadBagPhoto(userId, file) {
+  file = await resizeImageFile(file);
   const path = `${userId}/${Date.now()}-${file.name}`;
   const { error } = await supabase.storage.from("bag-photos").upload(path, file);
   if (error) throw error;
