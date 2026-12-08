@@ -84,9 +84,12 @@ Deno.serve(async (req) => {
     .select("id, endpoint, p256dh, auth")
     .in("user_id", userIds);
 
+  // Jour en toutes lettres pour le titre ("Votre rappel du lundi !") — index 0
+  // inutilisé, isoDay va de 1 (lundi) à 7 (dimanche), voir plus haut.
+  const DAY_NAMES_FR = ["", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
   const notification = JSON.stringify({
-    title: "Relief.lu",
-    body: "N'oublie pas de sauver un panier aujourd'hui !",
+    title: `Votre rappel du ${DAY_NAMES_FR[isoDay]} !`,
+    body: "Vous nous avez demandé de vous rappeler de vérifier quels Paniers Surprise sont disponibles aujourd'hui 🍕🥐🥙",
     url: "./app.html",
   });
 
