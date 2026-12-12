@@ -57,11 +57,11 @@ const CONTENT = {
         },
         {
           heading: "3. Avec qui ces données sont partagées",
-          text: "Avec les prestataires techniques nécessaires au fonctionnement du service, agissant comme sous-traitants : Supabase (base de données, authentification, stockage des photos), Stripe (traitement des paiements en ligne), et les services de notification push de votre navigateur (Google, Mozilla ou Apple selon le cas) pour l'acheminement technique des notifications. Nous pouvons également divulguer des données aux autorités compétentes si la loi nous y oblige. Aucune donnée n'est vendue, et aucune n'est utilisée à des fins publicitaires en dehors du consentement donné via le bandeau cookies.",
+          text: "Avec les prestataires techniques nécessaires au fonctionnement du service, agissant comme sous-traitants : Supabase (base de données, authentification, stockage des photos), Stripe (traitement des paiements en ligne), les services de notification push de votre navigateur (Google, Mozilla ou Apple selon le cas) pour l'acheminement technique des notifications, ainsi qu'avec OpenStreetMap (fourniture des fonds de carte affichés dans l'application, ce qui implique la transmission de votre adresse IP et de la zone géographique consultée). Nous pouvons également divulguer des données aux autorités compétentes si la loi nous y oblige. Aucune donnée n'est vendue, et aucune n'est utilisée à des fins publicitaires en dehors du consentement donné via le bandeau cookies.",
         },
         {
           heading: "4. Transferts hors Union européenne",
-          text: "Certains de nos prestataires (notamment Stripe et GitHub, sociétés basées aux États-Unis) peuvent traiter des données en dehors de l'Union européenne. Dans ce cas, nous nous assurons que ce transfert repose sur un mécanisme reconnu par le RGPD (clauses contractuelles types de la Commission européenne ou équivalent).",
+          text: "Certains de nos prestataires (notamment Stripe et GitHub, sociétés basées aux États-Unis) peuvent traiter des données en dehors de l'Union européenne. C'est également le cas, uniquement après votre consentement explicite aux cookies marketing (voir notre politique de cookies), de Google (Google Analytics), Meta (Meta Pixel) et Microsoft (Microsoft Clarity). Dans ces cas, nous nous assurons que le transfert repose sur un mécanisme reconnu par le RGPD (clauses contractuelles types de la Commission européenne ou équivalent).",
         },
         {
           heading: "5. Durée de conservation",
@@ -204,10 +204,10 @@ const CONTENT = {
     cookies: {
       title: "Politique de cookies",
       paragraphs: [
-        "Un cookie (ou une technologie de stockage similaire, comme le stockage local de votre navigateur) est un petit fichier déposé sur votre appareil lors de votre visite. Cette politique détaille ceux que relief.lu utilise, leur finalité et leur durée.",
+        "relief.lu utilise des cookies ainsi que des technologies de stockage similaires — principalement le stockage local (localStorage) de votre navigateur, et ponctuellement le stockage de session (sessionStorage, effacé à la fermeture de l'onglet). Cette politique détaille ceux que nous utilisons, leur finalité et leur durée.",
         {
           heading: "1. Cookies et stockages strictement nécessaires",
-          text: "Toujours actifs, sans demande de consentement, car indispensables au fonctionnement du service : relief_cookie_consent (mémorise votre choix en matière de cookies, 12 mois), relief-user-position (votre position pour trier les sachets par distance, jusqu'à suppression), relief-pending-view (retrouver la bonne page après un clic sur un lien de connexion par email, quelques minutes), le jeton de session déposé par notre prestataire d'authentification Supabase (garder votre connexion active).",
+          text: "Toujours actifs, sans demande de consentement, car indispensables au fonctionnement du service : relief_cookie_consent (mémorise votre choix en matière de cookies, 12 mois), relief-user-position (votre position pour trier les sachets par distance, jusqu'à suppression), relief-pending-view (retrouver la bonne page après un clic sur un lien de connexion par email, quelques minutes), le jeton de session déposé par notre prestataire d'authentification Supabase (garder votre connexion active), ainsi que vos lieux enregistrés (Domicile, Travail, Autre) si vous choisissez d'en ajouter — créés uniquement à votre demande, stockés localement dans votre navigateur, jamais transmis à nos serveurs ni utilisés pour établir un profil, et effaçables à tout moment depuis l'app ou en vidant le stockage de votre navigateur. Quelques éléments purement techniques d'interface sont stockés de la même façon : ne plus réafficher la bannière d'installation de l'application une fois fermée, et n'afficher l'écran d'introduction qu'une seule fois par visite.",
         },
         {
           heading: "2. Cookies de mesure d'audience",
@@ -251,11 +251,11 @@ const CONTENT = {
         },
         {
           heading: "3. Weitergabe an Dritte",
-          text: "An die für den Betrieb notwendigen technischen Dienstleister als Auftragsverarbeiter: Supabase (Datenbank, Authentifizierung, Foto-Speicherung), Stripe (Abwicklung von Online-Zahlungen) sowie die Push-Benachrichtigungsdienste Ihres Browsers (je nach Fall Google, Mozilla oder Apple) für die technische Zustellung. Wir können Daten zudem an zuständige Behörden weitergeben, wenn wir gesetzlich dazu verpflichtet sind. Keine Daten werden verkauft oder außerhalb der über das Cookie-Banner erteilten Einwilligung zu Werbezwecken genutzt.",
+          text: "An die für den Betrieb notwendigen technischen Dienstleister als Auftragsverarbeiter: Supabase (Datenbank, Authentifizierung, Foto-Speicherung), Stripe (Abwicklung von Online-Zahlungen), die Push-Benachrichtigungsdienste Ihres Browsers (je nach Fall Google, Mozilla oder Apple) für die technische Zustellung, sowie mit OpenStreetMap (Bereitstellung der in der App angezeigten Kartenausschnitte, was die Übermittlung Ihrer IP-Adresse und des angezeigten geografischen Bereichs einschließt). Wir können Daten zudem an zuständige Behörden weitergeben, wenn wir gesetzlich dazu verpflichtet sind. Keine Daten werden verkauft oder außerhalb der über das Cookie-Banner erteilten Einwilligung zu Werbezwecken genutzt.",
         },
         {
           heading: "4. Übermittlung außerhalb der EU",
-          text: "Einige unserer Dienstleister (insbesondere Stripe und GitHub, beide mit Sitz in den USA) können Daten außerhalb der Europäischen Union verarbeiten. In diesem Fall stellen wir sicher, dass die Übermittlung auf einem von der DSGVO anerkannten Mechanismus beruht (Standardvertragsklauseln der Europäischen Kommission oder gleichwertig).",
+          text: "Einige unserer Dienstleister (insbesondere Stripe und GitHub, beide mit Sitz in den USA) können Daten außerhalb der Europäischen Union verarbeiten. Dies gilt, ausschließlich nach Ihrer ausdrücklichen Einwilligung zu Marketing-Cookies (siehe unsere Cookie-Richtlinie), auch für Google (Google Analytics), Meta (Meta Pixel) und Microsoft (Microsoft Clarity). In diesen Fällen stellen wir sicher, dass die Übermittlung auf einem von der DSGVO anerkannten Mechanismus beruht (Standardvertragsklauseln der Europäischen Kommission oder gleichwertig).",
         },
         {
           heading: "5. Speicherdauer",
@@ -395,10 +395,10 @@ const CONTENT = {
     cookies: {
       title: "Cookie-Richtlinie",
       paragraphs: [
-        "Ein Cookie (oder eine ähnliche Speichertechnologie, z. B. der lokale Speicher Ihres Browsers) ist eine kleine Datei, die bei Ihrem Besuch auf Ihrem Gerät abgelegt wird. Diese Richtlinie beschreibt, welche relief.lu verwendet, zu welchem Zweck und für wie lange.",
+        "relief.lu verwendet Cookies sowie ähnliche Speichertechnologien — hauptsächlich den lokalen Speicher (localStorage) Ihres Browsers und punktuell den Sitzungsspeicher (sessionStorage, der beim Schließen des Tabs gelöscht wird). Diese Richtlinie beschreibt, welche wir verwenden, zu welchem Zweck und für wie lange.",
         {
           heading: "1. Technisch notwendige Cookies und Speicher",
-          text: "Immer aktiv, ohne Zustimmungspflicht, da für den Betrieb unerlässlich: relief_cookie_consent (speichert Ihre Cookie-Wahl, 12 Monate), relief-user-position (Ihr Standort zur Sortierung der Tüten nach Entfernung, bis zur Löschung), relief-pending-view (Rückkehr zur richtigen Seite nach Klick auf einen Login-Link per E-Mail, einige Minuten), das von unserem Authentifizierungsdienstleister Supabase gesetzte Sitzungstoken (Anmeldung aufrechterhalten).",
+          text: "Immer aktiv, ohne Zustimmungspflicht, da für den Betrieb unerlässlich: relief_cookie_consent (speichert Ihre Cookie-Wahl, 12 Monate), relief-user-position (Ihr Standort zur Sortierung der Tüten nach Entfernung, bis zur Löschung), relief-pending-view (Rückkehr zur richtigen Seite nach Klick auf einen Login-Link per E-Mail, einige Minuten), das von unserem Authentifizierungsdienstleister Supabase gesetzte Sitzungstoken (Anmeldung aufrechterhalten), sowie Ihre gespeicherten Orte (Zuhause, Arbeit, Sonstiges), falls Sie welche hinzufügen — nur auf Ihren Wunsch angelegt, lokal in Ihrem Browser gespeichert, niemals an unsere Server übermittelt oder zur Profilbildung verwendet, und jederzeit löschbar in der App oder durch Leeren des Browserspeichers. Einige rein technische Oberflächenelemente werden auf dieselbe Weise gespeichert: das Installationsbanner der App nach dem Schließen nicht erneut anzuzeigen, und den Einführungsbildschirm nur einmal pro Besuch zu zeigen.",
         },
         {
           heading: "2. Reichweitenmessungs-Cookies",
@@ -442,11 +442,11 @@ const CONTENT = {
         },
         {
           heading: "3. Who it is shared with",
-          text: "With the technical providers necessary to operate the service, acting as processors: Supabase (database, authentication, photo storage), Stripe (online payment processing), and your browser's push notification services (Google, Mozilla or Apple depending on the case) for technical delivery. We may also disclose data to competent authorities where legally required. No data is sold or used for advertising purposes beyond the consent given via the cookie banner.",
+          text: "With the technical providers necessary to operate the service, acting as processors: Supabase (database, authentication, photo storage), Stripe (online payment processing), your browser's push notification services (Google, Mozilla or Apple depending on the case) for technical delivery, as well as with OpenStreetMap (providing the map tiles shown in the app, which involves sending your IP address and the geographic area being viewed). We may also disclose data to competent authorities where legally required. No data is sold or used for advertising purposes beyond the consent given via the cookie banner.",
         },
         {
           heading: "4. Transfers outside the EU",
-          text: "Some of our providers (notably Stripe and GitHub, both US-based companies) may process data outside the European Union. Where this occurs, we ensure the transfer relies on a mechanism recognized under the GDPR (European Commission standard contractual clauses or equivalent).",
+          text: "Some of our providers (notably Stripe and GitHub, both US-based companies) may process data outside the European Union. This is also the case, only after your explicit consent to marketing cookies (see our cookie policy), for Google (Google Analytics), Meta (Meta Pixel) and Microsoft (Microsoft Clarity). In these cases, we ensure the transfer relies on a mechanism recognized under the GDPR (European Commission standard contractual clauses or equivalent).",
         },
         {
           heading: "5. Retention period",
@@ -586,10 +586,10 @@ const CONTENT = {
     cookies: {
       title: "Cookie policy",
       paragraphs: [
-        "A cookie (or a similar storage technology, such as your browser's local storage) is a small file placed on your device when you visit. This policy details which ones relief.lu uses, for what purpose, and for how long.",
+        "relief.lu uses cookies as well as similar storage technologies — mainly your browser's local storage (localStorage), and occasionally session storage (sessionStorage, cleared when the tab closes). This policy details which ones we use, for what purpose, and for how long.",
         {
           heading: "1. Strictly necessary cookies and storage",
-          text: "Always active, with no consent required, as they are essential to the service: relief_cookie_consent (remembers your cookie choice, 12 months), relief-user-position (your location to sort bags by distance, until deleted), relief-pending-view (returning to the right page after clicking an email sign-in link, a few minutes), the session token set by our authentication provider Supabase (keeping you signed in).",
+          text: "Always active, with no consent required, as they are essential to the service: relief_cookie_consent (remembers your cookie choice, 12 months), relief-user-position (your location to sort bags by distance, until deleted), relief-pending-view (returning to the right page after clicking an email sign-in link, a few minutes), the session token set by our authentication provider Supabase (keeping you signed in), as well as your saved places (Home, Work, Other) if you choose to add any — created only at your request, stored locally in your browser, never sent to our servers or used to build a profile, and deletable at any time from the app or by clearing your browser's storage. A few purely technical interface items are stored the same way: not showing the app install banner again once dismissed, and showing the intro screen only once per visit.",
         },
         {
           heading: "2. Audience-measurement cookies",
