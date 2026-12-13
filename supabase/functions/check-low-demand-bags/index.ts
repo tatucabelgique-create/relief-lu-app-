@@ -9,6 +9,8 @@
 //
 // N'envoie rien si le feature flag "low_demand_alerts" est désactivé — même
 // garde-fou que send-daily-reminders.
+// Authentification : secret maison (CRON_SECRET, en-tête x-cron-secret)
+// plutôt que le JWT Supabase — voir RELIEF.md.
 // À déployer depuis le dashboard Supabase (Edge Functions → Code → coller
 // ceci → Deploy), puis copier l'URL générée dans schema-v25 (remplacer
 // <NOM_GENERE>).
@@ -74,6 +76,10 @@ const appServer = await webpush.ApplicationServer.new({
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok");
+
+  if (req.headers.get("x-cron-secret") !== Deno.env.get("CRON_SECRET")) {
+    return new Response("Unauthorized", { status: 401 });
+  }
 
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 

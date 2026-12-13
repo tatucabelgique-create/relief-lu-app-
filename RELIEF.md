@@ -45,7 +45,34 @@ Chronologie réelle, pour éviter de refaire les mêmes fausses pistes :
   Function (Overview → Test, en haut à droite) permet de l'invoquer
   directement et de voir sa vraie réponse — plus rapide et plus fiable que
   d'attendre un passage cron ou de lire `net._http_response` (qui mélange
-  les réponses de tout le projet, voir plus bas).
+  les réponses de tout le projet, voir plus bas). **Attention : ce n'est pas
+  un essai à blanc** — la fonction s'exécute réellement (un test sur
+  `super-action` a par exemple envoyé 7 vraies notifications push).
+
+## Résolu — `super-action` et `smart-responder` sécurisées par secret maison (2026-12-13)
+
+Le JWT Supabase (clé anon collée dans l'en-tête `Authorization` du job
+pg_cron) s'est révélé trop fragile à l'usage — corrompu au moins deux fois
+en le re-collant dans le SQL Editor (`401 UNAUTHORIZED_INVALID_JWT_FORMAT`
+persistant malgré plusieurs tentatives de correction). Remplacé par un
+secret maison simple et court, plus robuste au copier-coller :
+
+- Secret `CRON_SECRET` stocké dans **Supabase → Edge Functions → Secrets**
+  (partagé entre les deux fonctions).
+- Chaque fonction vérifie elle-même l'en-tête `x-cron-secret` au tout début
+  du handler (`if (req.headers.get("x-cron-secret") !== Deno.env.get("CRON_SECRET")) return new Response("Unauthorized", { status: 401 });`),
+  voir `supabase/functions/send-daily-reminders/index.ts` et
+  `supabase/functions/check-low-demand-bags/index.ts`.
+- Les jobs `send-daily-reminders` et `check-low-demand-bags` envoient cet
+  en-tête au lieu d'un JWT (`cron.alter_job(..., command := ...)`,
+  en-têtes via `jsonb_build_object('x-cron-secret', '<secret>')`).
+- **"Enforce JWT Verification" doit rester décoché sur ces deux fonctions**
+  — elles n'envoient plus de JWT du tout, la passerelle Supabase rejetterait
+  l'appel avant même d'atteindre notre propre vérification si la case était
+  recochée.
+- Testé et vérifié de bout en bout sur les deux fonctions : `401` sans le
+  secret, `200` avec, et le `command` du job cron relu en base pour
+  confirmer l'absence de corruption.
 
 ## Stack réelle (remplace l'ancien HANDOFF.md, périmé)
 

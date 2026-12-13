@@ -5,6 +5,9 @@
 // N'envoie rien si le feature flag "daily_reminders" est désactivé (voir
 // DailyReminderToggle.jsx) — sécurité en plus du filtre déjà fait par pg_cron
 // qui n'appelle cette fonction que si elle existe, sans connaître l'état du flag.
+// Authentification : secret maison (CRON_SECRET, en-tête x-cron-secret) plutôt
+// que le JWT Supabase — voir RELIEF.md pour le contexte (JWT trop fragile à
+// coller dans le SQL Editor).
 // À déployer depuis le dashboard Supabase (Edge Functions → Code → coller
 // ceci → Deploy).
 
@@ -64,6 +67,10 @@ const appServer = await webpush.ApplicationServer.new({
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok");
+
+  if (req.headers.get("x-cron-secret") !== Deno.env.get("CRON_SECRET")) {
+    return new Response("Unauthorized", { status: 401 });
+  }
 
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
