@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useI18n } from "../lib/i18n.jsx";
 import { logout } from "../lib/auth";
-import { reopenCookieConsent } from "./CookieConsent.jsx";
 import { useBackClose } from "../lib/useBackClose";
 import CustomerServiceScreen from "./CustomerServiceScreen.jsx";
 
@@ -13,7 +12,16 @@ import CustomerServiceScreen from "./CustomerServiceScreen.jsx";
 // (CityNotifications.jsx y vit déjà, pas dupliqué ici) plutôt que d'ouvrir
 // un sous-écran de plus — même logique de réutilisation que pour les liens
 // légaux, déjà présents ailleurs.
-export default function AccountSettingsScreen({ user, onBack, onOpenLegal, onOpenInvite, onNavigate }) {
+function RowLabel({ icon, text }) {
+  return (
+    <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <span aria-hidden="true">{icon}</span>
+      {text}
+    </span>
+  );
+}
+
+export default function AccountSettingsScreen({ user, onBack, onOpenInvite, onOpenDetails, onOpenPaymentCards, onNavigate }) {
   const { lang, setLang, t } = useI18n();
   const requestBack = useBackClose(onBack);
   const [supportOpen, setSupportOpen] = useState(false);
@@ -30,12 +38,24 @@ export default function AccountSettingsScreen({ user, onBack, onOpenLegal, onOpe
       <div className="bag-detail-body" style={{ paddingTop: 74 }}>
         <h2>{t("account.settingsPreferences")}</h2>
         <div>
+          <button className="profile-row" onClick={onOpenDetails}>
+            <RowLabel icon="👤" text={t("account.detailsTitle")} />
+            <span className="chevron">›</span>
+          </button>
+          <button className="profile-row" onClick={onOpenPaymentCards}>
+            <RowLabel icon="💳" text={t("account.settingsPaymentCards")} />
+            <span className="chevron">›</span>
+          </button>
+          <div className="profile-row disabled">
+            <RowLabel icon="🎟️" text={t("account.settingsBons")} />
+            <span className="soon-tag">{t("account.settingsBonsSoon")}</span>
+          </div>
           <button className="profile-row" onClick={() => onNavigate("favorites")}>
-            <span>{t("account.settingsNotifications")}</span>
+            <RowLabel icon="🔔" text={t("account.settingsNotifications")} />
             <span className="chevron">›</span>
           </button>
           <div className="profile-row" style={{ cursor: "default" }}>
-            <span>{t("account.settingsLanguage")}</span>
+            <RowLabel icon="🌐" text={t("account.settingsLanguage")} />
             <div className="langs">
               {["fr", "de", "en"].map((l) => (
                 <button key={l} className={lang === l ? "active" : ""} onClick={() => setLang(l)}>
@@ -49,7 +69,7 @@ export default function AccountSettingsScreen({ user, onBack, onOpenLegal, onOpe
         <h2 style={{ marginTop: 24 }}>{t("referral.title")}</h2>
         <div>
           <button className="profile-row" onClick={onOpenInvite}>
-            <span>{t("referral.bannerTitle")}</span>
+            <RowLabel icon="🎁" text={t("referral.bannerTitle")} />
             <span className="chevron">›</span>
           </button>
         </div>
@@ -57,31 +77,7 @@ export default function AccountSettingsScreen({ user, onBack, onOpenLegal, onOpe
         <h2 style={{ marginTop: 24 }}>{t("account.settingsHelpSection")}</h2>
         <div>
           <button className="profile-row" onClick={() => setSupportOpen(true)}>
-            <span>{t("account.customerServiceTitle")}</span>
-            <span className="chevron">›</span>
-          </button>
-        </div>
-
-        <h2 style={{ marginTop: 24 }}>{t("account.settingsLegal")}</h2>
-        <div>
-          <button className="profile-row" onClick={() => onOpenLegal("mentions")}>
-            <span>{t("account.settingsMentions")}</span>
-            <span className="chevron">›</span>
-          </button>
-          <button className="profile-row" onClick={() => onOpenLegal("cguClients")}>
-            <span>{t("account.settingsCgu")}</span>
-            <span className="chevron">›</span>
-          </button>
-          <button className="profile-row" onClick={() => onOpenLegal("cguCommercants")}>
-            <span>{t("account.settingsCguCommercants")}</span>
-            <span className="chevron">›</span>
-          </button>
-          <button className="profile-row" onClick={() => onOpenLegal("confidentialite")}>
-            <span>{t("account.settingsPrivacy")}</span>
-            <span className="chevron">›</span>
-          </button>
-          <button className="profile-row" onClick={reopenCookieConsent}>
-            <span>{t("account.settingsCookies")}</span>
+            <RowLabel icon="💬" text={t("account.customerServiceTitle")} />
             <span className="chevron">›</span>
           </button>
         </div>

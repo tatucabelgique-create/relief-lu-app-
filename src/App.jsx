@@ -37,6 +37,7 @@ export default function App() {
   const [paymentResult, setPaymentResult] = useState(null); // { reservationId, success }
   const [pendingReserveBagId, setPendingReserveBagId] = useState(null);
   const [authError, setAuthError] = useState(null);
+  const [cardSetupMsg, setCardSetupMsg] = useState(null);
   // undefined = pas encore vérifié, null = pas (encore) commerçant.
   // Récupéré ici (pas seulement dans MerchantView) pour pouvoir l'afficher
   // dans le header — sinon rien ne distingue visuellement un commerçant
@@ -180,6 +181,23 @@ export default function App() {
     }
   }, []);
 
+  // Retour de la session Stripe Checkout en mode "setup" (ajout d'une carte
+  // enregistrée, voir success_url/cancel_url dans manage-payment-methods).
+  // Ramène simplement sur Profil — la carte ajoutée apparaît déjà dans la
+  // liste dès la réouverture de "Cartes de paiement" (nouvel appel à
+  // listPaymentMethods), pas besoin de rouvrir l'écran automatiquement.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const cardSetup = params.get("card_setup");
+    if (cardSetup != null) {
+      setCardSetupMsg(cardSetup === "1" ? "success" : "cancelled");
+      setView("account");
+      const url = new URL(window.location.href);
+      url.searchParams.delete("card_setup");
+      window.history.replaceState({}, "", url);
+    }
+  }, []);
+
   return (
     <LangProvider>
       <div className="wrap">
@@ -191,6 +209,17 @@ export default function App() {
               Le lien de connexion n'a pas fonctionné ({authError}). Il est probablement expiré ou déjà utilisé — redemande un nouveau lien.
             </p>
             <button className="btn secondary small" style={{ marginTop: 10 }} onClick={() => setAuthError(null)}>
+              ✕
+            </button>
+          </div>
+        )}
+
+        {cardSetupMsg && (
+          <div className="panel" style={{ marginBottom: 20 }}>
+            <p style={{ margin: 0 }}>
+              {cardSetupMsg === "success" ? "Carte ajoutée avec succès." : "Ajout de carte annulé."}
+            </p>
+            <button className="btn secondary small" style={{ marginTop: 10 }} onClick={() => setCardSetupMsg(null)}>
               ✕
             </button>
           </div>
@@ -225,26 +254,33 @@ export default function App() {
           </Suspense>
         )}
 
-        <footer style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16, padding: "30px 0" }}>
-          <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 13, opacity: 0.7 }}>
-            <button className="btn secondary small" onClick={() => setLegalModal("mentions")}>
-              Mentions légales
-            </button>
-            <button className="btn secondary small" onClick={() => setLegalModal("cguClients")}>
-              CGU Clients
-            </button>
-            <button className="btn secondary small" onClick={() => setLegalModal("cguCommercants")}>
-              CGU Commerçants
-            </button>
-            <button className="btn secondary small" onClick={() => setLegalModal("confidentialite")}>
-              Confidentialité
-            </button>
-            <button className="btn secondary small" onClick={reopenCookieConsent}>
-              Cookies
-            </button>
-          </div>
-          <SocialLinks />
-        </footer>
+        {view === "public" && (
+          <footer style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16, padding: "30px 0" }}>
+            <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 13, opacity: 0.7 }}>
+              <button className="btn secondary small" onClick={() => setLegalModal("mentions")}>
+                Mentions légales
+              </button>
+              <button className="btn secondary small" onClick={() => setLegalModal("cguClients")}>
+                CGU Clients
+              </button>
+              <button className="btn secondary small" onClick={() => setLegalModal("cguCommercants")}>
+                CGU Commerçants
+              </button>
+              <button className="btn secondary small" onClick={() => setLegalModal("confidentialite")}>
+                Confidentialité
+              </button>
+              <button className="btn secondary small" onClick={reopenCookieConsent}>
+                Cookies
+              </button>
+            </div>
+            <SocialLinks />
+          </footer>
+        )}
+        {view !== "public" && (
+          <footer style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "30px 0" }}>
+            <SocialLinks />
+          </footer>
+        )}
       </div>
 
       <BottomNav view={view} onNavigate={setView} />

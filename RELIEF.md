@@ -115,6 +115,7 @@ donc souvent. Correspondance connue (vérifiée) :
 | `stripe-webhook` | `smart-endpoint` |
 | `send-daily-reminders` | `super-action` |
 | `support-chat` | `quick-processor` |
+| `manage-payment-methods` | `rapid-processor` |
 
 Non identifiés : `clever-processor`, `super-service`. Pour retrouver un nom
 avec certitude plutôt que deviner : si la fonction est appelée par un job

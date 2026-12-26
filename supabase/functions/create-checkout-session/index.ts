@@ -17,6 +17,23 @@ const corsHeaders = {
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2024-06-20" });
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
+// Même logique que manage-payment-methods/index.ts (cartes enregistrées,
+// schema-v52) — dupliquée plutôt que partagée, chaque Edge Function de ce
+// projet est autonome (voir les en-têtes CORS, répétés pareil partout).
+// Rattacher CE paiement au même Stripe Customer que l'écran "Cartes de
+// paiement" est ce qui permet au client de réutiliser une carte déjà
+// enregistrée (Stripe Checkout la propose automatiquement) et à ce
+// paiement-ci d'enregistrer la sienne pour la prochaine fois
+// (payment_intent_data.setup_future_usage plus bas).
+async function getOrCreateCustomerId(userId: string, email: string | undefined): Promise<string> {
+  const { data: profile } = await supabase.from("customer_profiles").select("stripe_customer_id").eq("id", userId).maybeSingle();
+  if (profile?.stripe_customer_id) return profile.stripe_customer_id;
+
+  const customer = await stripe.customers.create({ email, metadata: { relief_user_id: userId } });
+  await supabase.from("customer_profiles").upsert({ id: userId, stripe_customer_id: customer.id });
+  return customer.id;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -179,8 +196,18 @@ Deno.serve(async (req) => {
       discounts = [{ coupon: coupon.id }];
     }
 
+    // Même Stripe Customer que l'écran "Cartes de paiement"
+    // (manage-payment-methods, schema-v52) — permet à Stripe Checkout de
+    // proposer automatiquement une carte déjà enregistrée, et à ce paiement
+    // d'enregistrer la sienne pour la prochaine fois (setup_future_usage
+    // ci-dessous). Toujours créé/récupéré, même pour un client qui n'a
+    // jamais ouvert cet écran — la 1re carte utilisée en caisse devient
+    // justement la 1re carte enregistrée.
+    const customerId = await getOrCreateCustomerId(reservation.user_id, user.email);
+
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
+      customer: customerId,
       // "card" couvre déjà Apple Pay / Google Pay (détectés automatiquement
       // par Stripe selon l'appareil du client) — "bancontact" ajoute le
       // moyen de paiement belge/luxembourgeois le plus courant après la carte.
@@ -207,8 +234,14 @@ Deno.serve(async (req) => {
       // qu'un filet de sécurité si l'onglet est fermé avant d'y revenir,
       // pour éviter de bloquer le sachet jusqu'à l'expiration par défaut (24h).
       expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
-      ...(canSplit && {
-        payment_intent_data: {
+      payment_intent_data: {
+        // Enregistre la carte utilisée (si ce n'est pas déjà une carte
+        // enregistrée réutilisée) sur customerId, pour la prochaine fois —
+        // compatible avec transfer_data/application_fee_amount ci-dessous,
+        // Stripe documente explicitement cette combinaison pour les comptes
+        // Connect en destination charges.
+        setup_future_usage: "on_session",
+        ...(canSplit && {
           // Réduit de voucherAmountCents : le bon vient de la part relief.lu,
           // jamais de celle du commerçant (transfer_data.destination reçoit
           // toujours total_chargé − application_fee_amount, donc le
@@ -216,8 +249,8 @@ Deno.serve(async (req) => {
           // dès lors que les deux montants baissent du même écart).
           application_fee_amount: Math.max(0, commissionTtcCents - voucherAmountCents),
           transfer_data: { destination: merchant!.stripe_account_id! },
-        },
-      }),
+        }),
+      },
     });
 
     await supabase

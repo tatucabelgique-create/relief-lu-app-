@@ -180,7 +180,7 @@ export default function AccountDetailsScreen({ user, onBack }) {
   }, [user.id]);
 
   const FIELDS = [
-    { key: "full_name", label: t("account.fieldName"), type: "text" },
+    { key: "full_name", label: t("account.fieldName"), type: "text", required: true },
     { key: "phone", label: t("account.fieldPhone"), type: "tel", required: true },
     { key: "country", label: t("account.fieldCountry"), type: "country", required: true },
     {

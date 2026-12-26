@@ -634,6 +634,38 @@ body:has(.bag-detail) .bottom-nav, body:has(.merchant-profile) .bottom-nav { dis
   border-top: 1px solid rgba(239,230,211,0.1);
 }
 .profile-row:first-child { border-top: none; }
+.profile-row.disabled { opacity: 0.45; cursor: default; }
+.soon-tag {
+  font-size: 11px; font-weight: 700; color: var(--paper-dim); background: var(--navy-3);
+  border-radius: 100px; padding: 4px 10px; flex-shrink: 0;
+}
+
+/* Écran "Bons" (Cadeaux Spéciaux / Réductions) — onglets pilule : track
+   assombri, pilule active flottante (même esprit que le toggle TGTG mais
+   recoloré navy/honey, pas blanc/vert comme la référence). */
+.pill-tabs { display: flex; background: var(--navy-3); border-radius: 100px; padding: 4px; gap: 4px; }
+.pill-tabs button {
+  flex: 1; border: none; background: none; border-radius: 100px; padding: 10px 14px;
+  font-size: 14px; font-weight: 600; color: var(--paper-dim); transition: background 0.15s ease, color 0.15s ease;
+}
+.pill-tabs button.active { background: var(--honey); color: var(--navy); }
+.bons-empty-illustration {
+  height: 170px; border-radius: 16px; background: rgba(127,168,140,0.14);
+  display: flex; align-items: center; justify-content: center; margin: 20px 0 22px; font-size: 52px;
+}
+.bons-empty-title {
+  font-family: 'Fraunces', serif; font-weight: 560; font-size: 16px; text-transform: uppercase;
+  letter-spacing: 0.4px; text-align: center; margin: 0 0 8px;
+}
+.bons-empty-text { color: var(--paper-dim); font-size: 14px; text-align: center; line-height: 1.5; margin: 0 0 24px; }
+.bons-how-item { display: flex; gap: 14px; margin-bottom: 18px; }
+.bons-how-item:last-child { margin-bottom: 0; }
+.bons-how-icon {
+  width: 38px; height: 38px; border-radius: 100%; background: var(--navy-3);
+  display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;
+}
+.bons-how-item b { display: block; font-size: 14px; margin-bottom: 2px; }
+.bons-how-item p { color: var(--paper-dim); font-size: 13px; line-height: 1.5; margin: 0; }
 .toggle-switch {
   width: 42px; height: 24px; border-radius: 100px; background: rgba(239,230,211,0.2);
   position: relative; flex-shrink: 0; transition: background 0.15s ease;
