@@ -13,9 +13,6 @@ import AccountDetailsScreen from "./AccountDetailsScreen.jsx";
 import PaymentMethodsScreen from "./PaymentMethodsScreen.jsx";
 import CustomerServiceScreen from "./CustomerServiceScreen.jsx";
 import ReviewForm from "./ReviewForm.jsx";
-import ProfileLegalIntro from "./ProfileLegalIntro.jsx";
-
-const LEGAL_INTRO_KEY = "relief-profile-legal-intro-seen";
 
 // Chargé à la demande : embarque Leaflet (carte), à ne pas ajouter au bundle
 // principal pour un écran rarement ouvert — même raison que MapView.jsx/
@@ -95,9 +92,6 @@ export default function AccountView({ user, onOpenLegal, onNavigate }) {
   const [screen, setScreen] = useState(null); // null | "reservations" | "economies" | "settings" | "invite" | "details" | "paymentCards" | "recommend" | "support"
   const [reviewing, setReviewing] = useState(null);
   const [impactIndex, setImpactIndex] = useState(0);
-  const [legalIntroSeen, setLegalIntroSeen] = useState(
-    () => typeof window !== "undefined" && window.localStorage.getItem(LEGAL_INTRO_KEY) === "1"
-  );
 
   async function refresh() {
     if (user) setReservations(await getMyReservations(user.id));
@@ -129,18 +123,6 @@ export default function AccountView({ user, onOpenLegal, onNavigate }) {
 
   const latest = reservations?.[0];
   const latestReview = latest && (Array.isArray(latest.reviews) ? latest.reviews[0] : latest.reviews);
-
-  if (!legalIntroSeen) {
-    return (
-      <ProfileLegalIntro
-        onOpenLegal={onOpenLegal}
-        onContinue={() => {
-          window.localStorage.setItem(LEGAL_INTRO_KEY, "1");
-          setLegalIntroSeen(true);
-        }}
-      />
-    );
-  }
 
   if (!user) {
     return (
@@ -402,6 +384,7 @@ export default function AccountView({ user, onOpenLegal, onNavigate }) {
           onOpenInvite={() => setScreen("invite")}
           onOpenDetails={() => setScreen("details")}
           onOpenPaymentCards={() => setScreen("paymentCards")}
+          onOpenLegal={onOpenLegal}
           onNavigate={onNavigate}
           onBack={() => setScreen(null)}
         />

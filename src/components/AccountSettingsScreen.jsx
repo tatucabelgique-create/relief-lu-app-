@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useI18n } from "../lib/i18n.jsx";
 import { logout } from "../lib/auth";
+import { reopenCookieConsent } from "./CookieConsent.jsx";
 import { useBackClose } from "../lib/useBackClose";
 import CustomerServiceScreen from "./CustomerServiceScreen.jsx";
 
@@ -21,7 +22,7 @@ function RowLabel({ icon, text }) {
   );
 }
 
-export default function AccountSettingsScreen({ user, onBack, onOpenInvite, onOpenDetails, onOpenPaymentCards, onNavigate }) {
+export default function AccountSettingsScreen({ user, onBack, onOpenInvite, onOpenDetails, onOpenPaymentCards, onOpenLegal, onNavigate }) {
   const { lang, setLang, t } = useI18n();
   const requestBack = useBackClose(onBack);
   const [supportOpen, setSupportOpen] = useState(false);
@@ -78,6 +79,30 @@ export default function AccountSettingsScreen({ user, onBack, onOpenInvite, onOp
         <div>
           <button className="profile-row" onClick={() => setSupportOpen(true)}>
             <RowLabel icon="💬" text={t("account.customerServiceTitle")} />
+            <span className="chevron">›</span>
+          </button>
+        </div>
+
+        <h2 style={{ marginTop: 24 }}>{t("account.settingsLegal")}</h2>
+        <div>
+          <button className="profile-row" onClick={() => onOpenLegal("mentions")}>
+            <RowLabel icon="📜" text={t("account.settingsMentions")} />
+            <span className="chevron">›</span>
+          </button>
+          <button className="profile-row" onClick={() => onOpenLegal("cguClients")}>
+            <RowLabel icon="📜" text={t("account.settingsCgu")} />
+            <span className="chevron">›</span>
+          </button>
+          <button className="profile-row" onClick={() => onOpenLegal("cguCommercants")}>
+            <RowLabel icon="📜" text={t("account.settingsCguCommercants")} />
+            <span className="chevron">›</span>
+          </button>
+          <button className="profile-row" onClick={() => onOpenLegal("confidentialite")}>
+            <RowLabel icon="📜" text={t("account.settingsPrivacy")} />
+            <span className="chevron">›</span>
+          </button>
+          <button className="profile-row" onClick={reopenCookieConsent}>
+            <RowLabel icon="🍪" text={t("account.settingsCookies")} />
             <span className="chevron">›</span>
           </button>
         </div>
