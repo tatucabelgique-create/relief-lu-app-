@@ -384,7 +384,6 @@ export default function AccountView({ user, onOpenLegal, onNavigate }) {
           onOpenInvite={() => setScreen("invite")}
           onOpenDetails={() => setScreen("details")}
           onOpenPaymentCards={() => setScreen("paymentCards")}
-          onOpenLegal={onOpenLegal}
           onNavigate={onNavigate}
           onBack={() => setScreen(null)}
         />

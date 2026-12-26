@@ -38,6 +38,11 @@ export default function App() {
   const [pendingReserveBagId, setPendingReserveBagId] = useState(null);
   const [authError, setAuthError] = useState(null);
   const [cardSetupMsg, setCardSetupMsg] = useState(null);
+  // Incrémenté à chaque "SIGNED_IN" réel (voir handleUser plus bas) — fait
+  // réapparaître le panneau cookies à chaque reconnexion, même si un choix
+  // avait déjà été fait sur cet appareil (façon TGTG, demandé explicitement
+  // plutôt qu'un choix mémorisé "pour toujours").
+  const [cookieReaskSignal, setCookieReaskSignal] = useState(0);
   // undefined = pas encore vérifié, null = pas (encore) commerçant.
   // Récupéré ici (pas seulement dans MerchantView) pour pouvoir l'afficher
   // dans le header — sinon rien ne distingue visuellement un commerçant
@@ -104,6 +109,7 @@ export default function App() {
           if (Math.abs(lastSignIn - created) < 3600000) {
             trackEvent("CompleteRegistration");
           }
+          setCookieReaskSignal((n) => n + 1);
         }
         const pendingView = consumePendingView();
         if (pendingView?.startsWith("reserve:")) {
@@ -293,7 +299,7 @@ export default function App() {
         />
       )}
 
-      <CookieConsent onOpenLegal={setLegalModal} />
+      <CookieConsent onOpenLegal={setLegalModal} reaskSignal={cookieReaskSignal} />
       <InstallPrompt />
 
       {legalModal && (

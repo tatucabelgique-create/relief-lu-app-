@@ -10,7 +10,7 @@ const STORAGE_KEY = "relief_cookie_consent"; // "accepted" | "declined"
 // Google Analytics et Meta Pixel sont utilisés (cookies non-essentiels,
 // consentement requis) ; les scripts ne se chargent jamais avant un choix
 // explicite de l'utilisateur.
-export default function CookieConsent({ onOpenLegal }) {
+export default function CookieConsent({ onOpenLegal, reaskSignal }) {
   const { t } = useI18n();
   const [visible, setVisible] = useState(false);
   const [marketing, setMarketing] = useState(false);
@@ -30,6 +30,15 @@ export default function CookieConsent({ onOpenLegal }) {
     if (saved === "accepted") loadAnalytics();
     else if (saved !== "declined") setVisible(true);
   }, []);
+
+  // Redemande à chaque reconnexion réelle (reaskSignal incrémenté par
+  // App.jsx sur l'event "SIGNED_IN"), même si un choix avait déjà été fait
+  // sur cet appareil — comportement façon TGTG demandé explicitement,
+  // plutôt qu'un choix mémorisé "pour toujours". `reaskSignal` démarre à 0
+  // (falsy), donc cet effet n'interfère pas avec le 1er affichage ci-dessus.
+  useEffect(() => {
+    if (reaskSignal) setVisible(true);
+  }, [reaskSignal]);
 
   function save(marketingEnabled) {
     localStorage.setItem(STORAGE_KEY, marketingEnabled ? "accepted" : "declined");
