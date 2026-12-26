@@ -110,6 +110,33 @@ Deno.serve(async (req) => {
     const commissionTtcCents =
       commissionHtCents + Math.round(commissionHtCents * VAT_RATE) + unitMarkupCents * reservation.quantity + STRIPE_FEE_HT_CENTS + STRIPE_FEE_VAT_CENTS;
 
+    // Bon de parrainage (schema-v48) : le plus ancien bon encore actif de ce
+    // client, consommé de façon optimiste ici (restauré par
+    // release_reservation() si le paiement n'aboutit pas — même logique que
+    // la décrémentation de stock). Réduit uniquement la part relief.lu
+    // (commissionTtcCents, plus bas) : le commerçant touche toujours
+    // exactement price_cents * quantity, jamais affecté par un bon qui ne le
+    // concerne pas. Appliqué côté Stripe via un coupon de session (montant
+    // fixe, indépendant de la quantité) plutôt qu'en modifiant unitDisplayCents
+    // — sinon un bon de 2,50€ sur 3 sachets exigerait de répartir des
+    // centimes entre unités, avec des restes à gérer.
+    let voucherId: string | null = null;
+    let voucherAmountCents = 0;
+    if (reservation.user_id) {
+      const { data: voucherRow } = await supabase
+        .from("vouchers")
+        .select("id, amount_cents")
+        .eq("user_id", reservation.user_id)
+        .eq("status", "active")
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      if (voucherRow) {
+        voucherId = voucherRow.id;
+        voucherAmountCents = Math.min(voucherRow.amount_cents, unitDisplayCents * reservation.quantity);
+      }
+    }
+
     const merchant = merchantRow;
     // Destination charge : Stripe répartit le paiement au moment de la
     // transaction — la part du commerçant part directement sur son compte
@@ -138,6 +165,20 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Coupon ad-hoc plutôt qu'une réduction de unitDisplayCents : un montant
+    // fixe au niveau de la session s'applique correctement quelle que soit
+    // la quantité, sans recalcul de prix "charme" par unité.
+    let discounts: { coupon: string }[] | undefined;
+    if (voucherAmountCents > 0) {
+      const coupon = await stripe.coupons.create({
+        amount_off: voucherAmountCents,
+        currency: "eur",
+        duration: "once",
+        name: "Bon de parrainage",
+      });
+      discounts = [{ coupon: coupon.id }];
+    }
+
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       // "card" couvre déjà Apple Pay / Google Pay (détectés automatiquement
@@ -157,6 +198,7 @@ Deno.serve(async (req) => {
           quantity: reservation.quantity,
         },
       ],
+      ...(discounts && { discounts }),
       metadata: { reservation_id: reservation.id },
       success_url: `${base}/app.html?paid=1&reservation=${reservation.id}`,
       cancel_url: `${base}/app.html?paid=0&reservation=${reservation.id}`,
@@ -167,13 +209,28 @@ Deno.serve(async (req) => {
       expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
       ...(canSplit && {
         payment_intent_data: {
-          application_fee_amount: commissionTtcCents,
+          // Réduit de voucherAmountCents : le bon vient de la part relief.lu,
+          // jamais de celle du commerçant (transfer_data.destination reçoit
+          // toujours total_chargé − application_fee_amount, donc le
+          // commerçant touche exactement la même chose qu'un client sans bon
+          // dès lors que les deux montants baissent du même écart).
+          application_fee_amount: Math.max(0, commissionTtcCents - voucherAmountCents),
           transfer_data: { destination: merchant!.stripe_account_id! },
         },
       }),
     });
 
-    await supabase.from("reservations").update({ stripe_session_id: session.id }).eq("id", reservation.id);
+    await supabase
+      .from("reservations")
+      .update({ stripe_session_id: session.id, ...(voucherId && { voucher_id: voucherId }) })
+      .eq("id", reservation.id);
+
+    if (voucherId) {
+      await supabase
+        .from("vouchers")
+        .update({ status: "redeemed", redeemed_at: new Date().toISOString(), redeemed_reservation_id: reservation.id })
+        .eq("id", voucherId);
+    }
 
     return new Response(JSON.stringify({ url: session.url }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

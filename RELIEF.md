@@ -114,6 +114,7 @@ donc souvent. Correspondance connue (vérifiée) :
 | `refund-reservation` | `smart-task` |
 | `stripe-webhook` | `smart-endpoint` |
 | `send-daily-reminders` | `super-action` |
+| `support-chat` | `quick-processor` |
 
 Non identifiés : `clever-processor`, `super-service`. Pour retrouver un nom
 avec certitude plutôt que deviner : si la fonction est appelée par un job

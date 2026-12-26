@@ -90,7 +90,13 @@ export async function searchPlaces(query) {
         const [lng, lat] = f.geometry.coordinates;
         const p = f.properties || {};
         const label = [p.name, p.name !== p.city ? p.city : null].filter(Boolean).join(", ");
-        return label ? { label, lat, lng } : null;
+        // name/address en plus de label (utilisés par RecommendBusinessScreen.jsx
+        // pour la fiche détaillée façon TGTG) — propriétés brutes de Photon,
+        // absentes si l'API ne les connaît pas pour ce lieu, jamais inventées.
+        const address = [[p.street, p.housenumber].filter(Boolean).join(" "), [p.postcode, p.city].filter(Boolean).join(" "), p.country]
+          .filter(Boolean)
+          .join(", ");
+        return label ? { label, lat, lng, name: p.name || label, address: address || null } : null;
       })
       .filter((s) => {
         if (!s || seen.has(s.label)) return false;

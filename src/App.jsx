@@ -4,6 +4,7 @@ import { getCurrentUser, onAuthChange, consumePendingView, applySessionFromUrlHa
 import { checkIsAdmin } from "./lib/admin";
 import { trackEvent } from "./lib/analytics";
 import { getMerchantOrNull, isRegistrationComplete } from "./lib/merchants";
+import { captureReferralParam, claimReferral } from "./lib/referral";
 import Header from "./components/Header.jsx";
 import BottomNav from "./components/BottomNav.jsx";
 import PublicView from "./components/PublicView.jsx";
@@ -120,8 +121,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (user) refreshMerchant(user.id);
-    else setMerchant(undefined);
+    if (user) {
+      refreshMerchant(user.id);
+      claimReferral(user.id);
+    } else {
+      setMerchant(undefined);
+    }
   }, [user]);
 
   useEffect(() => {
@@ -150,6 +155,14 @@ export default function App() {
   useEffect(() => {
     const requestedView = new URLSearchParams(window.location.search).get("view");
     if (requestedView) setView(requestedView);
+  }, []);
+
+  // Lien de parrainage (?ref=<id du parrain>, voir InviteFriendsScreen.jsx)
+  // — capturé dès le 1er chargement, même si l'ami n'a pas encore de
+  // compte (claimReferral ne peut l'attacher qu'une fois connecté, voir
+  // l'effet juste en dessous).
+  useEffect(() => {
+    captureReferralParam();
   }, []);
 
   // Retour de Stripe Checkout — voir success_url/cancel_url dans
@@ -204,7 +217,7 @@ export default function App() {
             <MerchantView user={user} merchant={merchant} onMerchantChanged={() => refreshMerchant(user.id)} onOpenLegal={setLegalModal} />
           </Suspense>
         )}
-        {view === "account" && <AccountView user={user} />}
+        {view === "account" && <AccountView user={user} onOpenLegal={setLegalModal} onNavigate={setView} />}
         {view === "favorites" && <FavoritesView user={user} />}
         {view === "admin" && (
           <Suspense fallback={<p className="page-sub">…</p>}>

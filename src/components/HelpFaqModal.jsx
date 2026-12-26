@@ -6,7 +6,7 @@ export default function HelpFaqModal({ onClose }) {
   const { t } = useI18n();
 
   return (
-    <div className="overlay open" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="overlay overlay-above-sheet open" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal" style={{ maxWidth: 420, maxHeight: "80vh", overflowY: "auto" }}>
         <button className="close" onClick={onClose}>
           ✕

@@ -223,6 +223,44 @@ const CONTENT = {
         },
       ],
     },
+    parrainage: {
+      title: "Conditions du programme de parrainage",
+      paragraphs: [
+        `Les présentes conditions complètent les CGU Clients et régissent le programme de parrainage relief.lu, édité par ${COMPANY}, ${ADDRESS}.`,
+        {
+          heading: "1. Comment fonctionne le programme",
+          text: "Le programme permet à un utilisateur ayant déjà un compte (le « Parrain ») d'inviter des amis n'ayant pas encore de compte (les « Utilisateurs parrainés »). Dès que l'Utilisateur parrainé effectue et paie sa première réservation d'un sachet sur relief.lu, le Parrain reçoit automatiquement un bon de réduction de 2,50 €.",
+        },
+        {
+          heading: "2. Comment parrainer un ami",
+          text: "Partagez votre lien de parrainage unique depuis l'onglet « Profil » (encart « Invite tes amis, gagne un bon ») ou depuis « Gestion de compte » puis « Parrainage ». Votre ami doit utiliser ce lien pour s'inscrire : une inscription sans passer par ce lien n'ouvre droit à aucun bon.",
+        },
+        {
+          heading: "3. Conditions de participation",
+          text: "Le programme est réservé aux utilisateurs n'ayant jamais effectué de réservation payée sur notre plateforme. Un utilisateur ne peut pas se parrainer lui-même. Le bon est crédité automatiquement, sans démarche supplémentaire de la part du Parrain ou de l'Utilisateur parrainé.",
+        },
+        {
+          heading: "4. Utilisation du bon",
+          text: "Le bon est appliqué automatiquement (déduit du montant dû) lors de la prochaine réservation payante du Parrain sur relief.lu — il ne peut pas être choisi comme moyen de paiement alternatif, ni transféré, revendu ou échangé contre de l'argent. À la date des présentes conditions, les bons de parrainage n'ont pas de date d'expiration ; nous vous informerions avant toute évolution de cette politique.",
+        },
+        {
+          heading: "5. Modification et fin du programme",
+          text: "relief.lu peut à tout moment modifier, suspendre ou mettre fin au programme de parrainage. En cas de suspension ou de fin du programme, aucun nouveau bon ne sera délivré, mais les bons déjà crédités restent utilisables normalement.",
+        },
+        {
+          heading: "6. Usage abusif",
+          text: "relief.lu se réserve le droit de suspendre ou révoquer la participation d'un utilisateur, et le cas échéant son compte, en cas d'usage frauduleux ou abusif du programme (comptes fictifs, parrainages croisés organisés entre comptes détenus par la même personne, etc.).",
+        },
+        {
+          heading: "7. Données personnelles",
+          text: "Les données nécessaires au fonctionnement du programme (lien de parrainage utilisé, association entre le compte du Parrain et celui de l'Utilisateur parrainé) sont traitées dans les conditions décrites dans notre politique de confidentialité.",
+        },
+        {
+          heading: "8. Contact",
+          text: `Pour toute question relative au programme de parrainage : ${CONTACT} — ${COMPANY}, ${ADDRESS}.`,
+        },
+      ],
+    },
   },
   de: {
     mentions: {
@@ -411,6 +449,44 @@ const CONTENT = {
         {
           heading: "4. Ihre Wahl verwalten",
           text: "Sie können Ihre Wahl jederzeit über den Link „Cookies verwalten“ am Seitenende ändern oder Cookies direkt in Ihren Browser-Einstellungen löschen. Die Ablehnung nicht notwendiger Cookies beeinträchtigt Ihren Zugang zum Dienst nicht — nur die Reichweitenmessung und Werbung sind betroffen.",
+        },
+      ],
+    },
+    parrainage: {
+      title: "Bedingungen des Empfehlungsprogramms",
+      paragraphs: [
+        `Diese Bedingungen ergänzen die Allgemeinen Geschäftsbedingungen für Kunden und regeln das Empfehlungsprogramm von relief.lu, herausgegeben von ${COMPANY}, ${ADDRESS}.`,
+        {
+          heading: "1. Wie das Programm funktioniert",
+          text: "Das Programm ermöglicht es einem Nutzer mit bestehendem Konto (dem „Werber“), Freunde ohne Konto (die „geworbenen Nutzer“) einzuladen. Sobald der geworbene Nutzer seine erste bezahlte Tütenreservierung auf relief.lu abschließt, erhält der Werber automatisch einen Gutschein über 2,50 €.",
+        },
+        {
+          heading: "2. Wie man einen Freund wirbt",
+          text: "Teilen Sie Ihren persönlichen Empfehlungslink über den Reiter „Profil“ (Banner „Freunde einladen, Gutschein erhalten“) oder über „Kontoverwaltung“ dann „Empfehlungsprogramm“. Ihr Freund muss diesen Link zur Registrierung verwenden — eine Registrierung ohne diesen Link berechtigt zu keinem Gutschein.",
+        },
+        {
+          heading: "3. Teilnahmebedingungen",
+          text: "Das Programm steht nur Nutzern offen, die noch nie eine bezahlte Reservierung auf unserer Plattform getätigt haben. Ein Nutzer kann sich nicht selbst werben. Der Gutschein wird automatisch gutgeschrieben, ohne weiteres Zutun des Werbers oder des geworbenen Nutzers.",
+        },
+        {
+          heading: "4. Verwendung des Gutscheins",
+          text: "Der Gutschein wird automatisch (vom fälligen Betrag abgezogen) bei der nächsten bezahlten Reservierung des Werbers auf relief.lu angewendet — er kann nicht als alternative Zahlungsmethode gewählt, übertragen, weiterverkauft oder gegen Geld eingetauscht werden. Zum Zeitpunkt dieser Bedingungen haben Empfehlungsgutscheine kein Ablaufdatum; wir würden Sie vor jeder Änderung dieser Richtlinie informieren.",
+        },
+        {
+          heading: "5. Änderung und Beendigung des Programms",
+          text: "relief.lu kann das Empfehlungsprogramm jederzeit ändern, aussetzen oder beenden. Bei Aussetzung oder Beendigung des Programms werden keine neuen Gutscheine mehr ausgestellt, bereits gutgeschriebene Gutscheine bleiben jedoch normal nutzbar.",
+        },
+        {
+          heading: "6. Missbrauch",
+          text: "relief.lu behält sich das Recht vor, die Teilnahme eines Nutzers und gegebenenfalls dessen Konto bei betrügerischer oder missbräuchlicher Nutzung des Programms (Fake-Konten, organisierte Kreuzempfehlungen zwischen Konten derselben Person usw.) auszusetzen oder zu widerrufen.",
+        },
+        {
+          heading: "7. Personenbezogene Daten",
+          text: "Die für den Betrieb des Programms erforderlichen Daten (verwendeter Empfehlungslink, Verknüpfung zwischen dem Konto des Werbers und dem des geworbenen Nutzers) werden gemäß unserer Datenschutzrichtlinie verarbeitet.",
+        },
+        {
+          heading: "8. Kontakt",
+          text: `Für Fragen zum Empfehlungsprogramm: ${CONTACT} — ${COMPANY}, ${ADDRESS}.`,
         },
       ],
     },
@@ -605,6 +681,44 @@ const CONTENT = {
         },
       ],
     },
+    parrainage: {
+      title: "Referral program terms",
+      paragraphs: [
+        `These terms supplement the Customer Terms & Conditions and govern the relief.lu referral program, published by ${COMPANY}, ${ADDRESS}.`,
+        {
+          heading: "1. How the program works",
+          text: "The program lets a user who already has an account (the \"Referrer\") invite friends who don't yet have one (\"Referred Users\"). As soon as the Referred User makes and pays for their first bag reservation on relief.lu, the Referrer automatically receives a €2.50 discount voucher.",
+        },
+        {
+          heading: "2. How to refer a friend",
+          text: "Share your unique referral link from the \"Profile\" tab (the \"Invite friends, earn a voucher\" banner) or from \"Account settings\" then \"Referral program\". Your friend must use this link to sign up — signing up without it does not grant any voucher.",
+        },
+        {
+          heading: "3. Eligibility",
+          text: "The program is open only to users who have never made a paid reservation on our platform. A user cannot refer themselves. The voucher is credited automatically, with no further action needed from either the Referrer or the Referred User.",
+        },
+        {
+          heading: "4. Using the voucher",
+          text: "The voucher is applied automatically (deducted from the amount due) on the Referrer's next paid reservation on relief.lu — it cannot be chosen as an alternative payment method, transferred, resold, or exchanged for money. As of these terms, referral vouchers have no expiry date; we would inform you before any change to this policy.",
+        },
+        {
+          heading: "5. Changes and termination of the program",
+          text: "relief.lu may modify, suspend, or end the referral program at any time. If the program is suspended or ended, no new vouchers will be issued, but vouchers already credited remain usable as normal.",
+        },
+        {
+          heading: "6. Misuse",
+          text: "relief.lu reserves the right to suspend or revoke a user's participation, and where applicable their account, in the event of fraudulent or abusive use of the program (fake accounts, organized cross-referrals between accounts held by the same person, etc.).",
+        },
+        {
+          heading: "7. Personal data",
+          text: "Data needed to operate the program (the referral link used, the link between the Referrer's account and the Referred User's) is processed under the terms described in our privacy policy.",
+        },
+        {
+          heading: "8. Contact",
+          text: `For any question about the referral program: ${CONTACT} — ${COMPANY}, ${ADDRESS}.`,
+        },
+      ],
+    },
   },
 };
 
@@ -627,7 +741,10 @@ export default function LegalModal({ type, onClose }) {
   }
 
   return (
-    <div className={`overlay ${closing ? "closing" : "open"}`} onClick={(e) => e.target === e.currentTarget && requestClose()}>
+    <div
+      className={`overlay overlay-above-sheet ${closing ? "closing" : "open"}`}
+      onClick={(e) => e.target === e.currentTarget && requestClose()}
+    >
       <div className="modal" style={{ maxWidth: 560, maxHeight: "80vh", overflowY: "auto" }}>
         <button className="close" onClick={requestClose}>
           ✕

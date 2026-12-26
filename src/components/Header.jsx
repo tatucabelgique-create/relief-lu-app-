@@ -1,5 +1,4 @@
 import { useI18n } from "../lib/i18n.jsx";
-import { logout } from "../lib/auth";
 import { isRegistrationComplete } from "../lib/merchants";
 
 export default function Header({ view, user, merchant, isAdmin, onNavigate }) {
@@ -49,11 +48,6 @@ export default function Header({ view, user, merchant, isAdmin, onNavigate }) {
           {isAdmin && (
             <button className="btn secondary small" onClick={() => onNavigate("admin")}>
               Admin
-            </button>
-          )}
-          {user && (
-            <button className="btn secondary small" onClick={logout}>
-              {t("account.logout")}
             </button>
           )}
         </div>

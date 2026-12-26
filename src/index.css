@@ -183,6 +183,15 @@ h1.page-title {
 .overlay.open .modal { animation: modal-in 0.25s ease-out; }
 .overlay.closing { display: flex; animation: overlay-out 0.22s ease forwards; }
 .overlay.closing .modal { animation: modal-out 0.22s ease forwards; }
+/* Certaines .overlay (légal, aide/FAQ) doivent pouvoir s'ouvrir par-dessus un
+   écran plein écran (z-index 60 : .bag-detail/.merchant-profile, et depuis le
+   2026-12-26 aussi les écrans du Profil client —
+   ReservationsModal/EconomiesScreen/AccountSettingsScreen/InviteFriendsScreen),
+   sinon la modale s'ouvre bien mais reste invisible, cachée derrière la
+   feuille plein écran (trouvé en testant "Mentions légales" depuis Gestion
+   de compte). Générique plutôt que spécifique au légal : l'aide (HelpFaqModal)
+   a exactement le même besoin depuis que "Gestion de compte" peut l'ouvrir. */
+.overlay-above-sheet { z-index: 70; }
 .modal { background: var(--navy-2); border-radius: 18px; padding: 30px; max-width: 420px; width: 100%; position: relative; }
 .modal h2 { font-family: 'Fraunces', serif; font-weight: 560; font-size: 24px; margin: 0 0 8px; }
 .modal p.desc { color: var(--paper-dim); font-size: 14px; margin: 0 0 20px; }
@@ -217,6 +226,14 @@ h1.page-title {
   border-radius: 9px; padding: 11px 13px; color: var(--paper); font-size: 14px;
 }
 .field textarea { min-height: 70px; resize: vertical; }
+/* Édition en ligne (Détails du compte) : une ligne, pas un rectangle —
+   retour utilisateur 2026-12-26 sur la modale "Nom" (champ encadré, trop
+   lourd). Pas de fond, pas de bordure fermée, juste un soulignement. */
+.inline-edit-input {
+  width: 100%; background: none; border: none; border-bottom: 1px solid var(--honey);
+  padding: 4px 0; color: var(--paper); font-size: 14px; font-family: inherit;
+}
+.inline-edit-input:focus { outline: none; }
 .field-hint { display: block; font-size: 11px; color: var(--paper-dim); margin-top: 4px; }
 
 .checkbox-field {
@@ -603,6 +620,20 @@ body:has(.bag-detail) .bottom-nav, body:has(.merchant-profile) .bottom-nav { dis
   background: var(--navy-3); border: none; border-radius: 10px; padding: 12px 14px;
   color: var(--paper); font-size: 14px; margin: 14px 0 4px;
 }
+/* Ligne de liste plate (pas un chip à coins arrondis) pour empiler plusieurs
+   rangées à l'intérieur d'un seul .panel — réutiliser .notify-toggle-row
+   pour ça donnait des rectangles arrondis empilés dans un carré arrondi
+   (retour utilisateur 2026-12-26, "ce n'est pas fluide") : même esprit que
+   .my-bag (profil, liste de réservations), un filet fin entre les lignes
+   plutôt qu'un fond propre à chacune. Utilisé par AccountView.jsx/
+   AccountSettingsScreen.jsx/AccountDetailsScreen.jsx. */
+.profile-row {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: none; border: none; padding: 14px 0;
+  color: var(--paper); font-size: 14px; text-align: left;
+  border-top: 1px solid rgba(239,230,211,0.1);
+}
+.profile-row:first-child { border-top: none; }
 .toggle-switch {
   width: 42px; height: 24px; border-radius: 100px; background: rgba(239,230,211,0.2);
   position: relative; flex-shrink: 0; transition: background 0.15s ease;
