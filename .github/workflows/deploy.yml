@@ -23,6 +23,12 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      # Injecte le SHA du commit dans public/sw.js — sans ça le service worker
+      # déployé est strictement identique d'une fois sur l'autre, les
+      # navigateurs ne détectent jamais de changement (comparaison byte à
+      # byte), et la bannière "Mise à jour disponible" (voir UpdatePrompt,
+      # src/main.jsx) ne s'affiche donc jamais pour une PWA déjà installée.
+      - run: sed -i "s/__BUILD_ID__/${{ github.sha }}/" public/sw.js
       - run: npm run build
         env:
           # Clé anon Supabase — conçue pour être publique (protégée par RLS), pas un secret.
