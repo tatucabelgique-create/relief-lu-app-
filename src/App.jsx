@@ -109,7 +109,18 @@ export default function App() {
           if (Math.abs(lastSignIn - created) < 3600000) {
             trackEvent("CompleteRegistration");
           }
-          setCookieReaskSignal((n) => n + 1);
+          // "SIGNED_IN" se déclenche aussi à chaque simple réouverture de
+          // l'app tant qu'une session valide est déjà en local (voir
+          // GoTrueClient _notifyAllSubscribers dans @supabase/auth-js) — pas
+          // seulement à une vraie reconnexion. Le flag posé par logout()
+          // (lib/auth.js) permet de ne redemander les cookies qu'après une
+          // déconnexion explicite suivie d'une vraie reconnexion, comme
+          // demandé ("après deconnection/connection"), jamais à une simple
+          // réouverture de l'app déjà connectée.
+          if (window.localStorage.getItem("relief-expect-reconnect") === "1") {
+            window.localStorage.removeItem("relief-expect-reconnect");
+            setCookieReaskSignal((n) => n + 1);
+          }
         }
         const pendingView = consumePendingView();
         if (pendingView?.startsWith("reserve:")) {

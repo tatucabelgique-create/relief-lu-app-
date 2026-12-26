@@ -82,5 +82,12 @@ export async function applySessionFromUrlHash() {
 }
 
 export async function logout() {
+  // Flag consommé par App.jsx : fait réapparaître le panneau cookies à la
+  // PROCHAINE connexion qui suit cette déconnexion-ci, jamais au simple
+  // rechargement/réouverture de l'app avec une session déjà valide (voir le
+  // commentaire sur cookieReaskSignal dans App.jsx — "SIGNED_IN" se
+  // déclenche aussi pour une session restaurée depuis le stockage local,
+  // pas seulement pour une vraie connexion).
+  localStorage.setItem("relief-expect-reconnect", "1");
   await supabase.auth.signOut();
 }
