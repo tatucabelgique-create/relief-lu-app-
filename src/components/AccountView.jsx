@@ -278,7 +278,13 @@ export default function AccountView({ user, onOpenLegal, onNavigate }) {
         </div>
         <div
           style={{
-            height: 180,
+            // Ratio exact de la photo (800×533) plutôt qu'une hauteur fixe —
+            // une hauteur fixe sur une largeur variable ne correspond jamais
+            // au ratio réel de l'image, donc "cover" rogne le haut/le bas à
+            // chaque fois, plus ou moins fort selon la largeur d'écran
+            // (retour utilisateur : "coupée sur tous les supports"). Avec le
+            // bon ratio, cover n'a plus besoin de rogner quoi que ce soit.
+            aspectRatio: "800 / 533",
             backgroundImage: "url('https://images.pexels.com/photos/8165323/pexels-photo-8165323.jpeg?auto=compress&cs=tinysrgb&w=800')",
             backgroundSize: "cover",
             backgroundPosition: "center",
