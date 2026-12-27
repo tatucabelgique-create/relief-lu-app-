@@ -13,6 +13,7 @@ import AuthPrompt from "./AuthPrompt.jsx";
 import NotificationToggle from "./NotificationToggle.jsx";
 import CityNotifications from "./CityNotifications.jsx";
 import DailyReminders from "./DailyReminders.jsx";
+import RestockNotifyBanner from "./RestockNotifyBanner.jsx";
 
 export default function FavoritesView({ user }) {
   const { t } = useI18n();
@@ -49,6 +50,7 @@ export default function FavoritesView({ user }) {
         <p className="page-sub">{t("public.loading")}</p>
       ) : (
         <>
+        <RestockNotifyBanner />
         <NotificationToggle user={user} />
         <CityNotifications user={user} />
         <DailyReminders user={user} />
