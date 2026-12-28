@@ -30,6 +30,7 @@ body {
   color: var(--paper);
   font-family: 'Work Sans', sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 a { color: inherit; }
 button { font-family: inherit; cursor: pointer; }
@@ -71,6 +72,63 @@ h1.page-title {
   margin: 20px 0 6px;
 }
 .page-sub { color: var(--paper-dim); font-size: 15px; margin-bottom: 30px; }
+
+/* Hero de la page d'accueil (Découvrir) — repère direct TGTG (capture
+   fournie) : texte + recherche à gauche, photo pleine hauteur à droite,
+   badge logo flottant façon .merchant-visual-logo. */
+.home-hero {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: stretch;
+  margin: 10px 0 30px;
+}
+.home-hero-overline {
+  display: block; color: var(--honey); font-weight: 700; font-size: 13px;
+  letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 8px;
+}
+.home-hero-text .page-title { margin-top: 0; }
+.home-hero-search-row { position: relative; display: flex; gap: 10px; margin: 18px 0 10px; }
+.home-hero-search-row input {
+  width: 100%; background: var(--paper); border: none; border-radius: 100px;
+  padding: 14px 20px 14px 44px; color: var(--navy); font-size: 14px; font-weight: 500;
+}
+.home-hero-search-row input::placeholder { color: var(--paper-dim); }
+.home-hero-search-icon {
+  position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+  font-size: 14px; opacity: 0.55; pointer-events: none;
+}
+.home-hero-search-clear {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  width: 24px; height: 24px; border-radius: 50%; border: none;
+  background: rgba(22,35,44,0.08); color: var(--navy); font-size: 12px;
+  display: flex; align-items: center; justify-content: center;
+}
+.home-hero-search-results {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 5;
+  list-style: none; margin: 0; padding: 6px; max-height: 260px; overflow-y: auto;
+  background: var(--navy-2); border: 1px solid var(--navy-3); border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+}
+.home-hero-search-results li + li { margin-top: 2px; }
+.home-hero-search-results button {
+  width: 100%; text-align: left; background: none; border: none; border-radius: 9px;
+  padding: 10px 12px; color: var(--paper); font-size: 14px; cursor: pointer;
+}
+.home-hero-search-results button:hover { background: var(--navy-3); }
+.home-hero-text .location-picker { margin-top: 4px; }
+/* Photo bord à bord façon TGTG : colle au bord droit de l'écran (plus
+   seulement à celui de .wrap, qui laisse 24px de gouttière + centre le
+   contenu au-delà de 1040px) — pas de carte flottante arrondie. */
+.home-hero-visual {
+  position: relative; overflow: hidden; border-radius: 0;
+  margin-right: calc(-24px - max(0px, (100vw - 1040px) / 2));
+  background: linear-gradient(0deg, rgba(22,35,44,0.65) 0%, rgba(22,35,44,0) 45%),
+    url('/img/panier-du-soir.jpg') center/cover no-repeat;
+}
+.home-hero-visual-logo {
+  position: absolute; bottom: 18px; left: 18px;
+  font-family: 'Fraunces', serif; font-weight: 680; font-size: 18px;
+  color: var(--paper); text-shadow: 0 1px 6px rgba(0,0,0,0.5);
+}
+.home-hero-visual-logo span { color: var(--honey); }
 
 .grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
@@ -839,7 +897,7 @@ body:has(.bag-detail) .bottom-nav, body:has(.merchant-profile) .bottom-nav { dis
 
 .location-picker {
   display: inline-flex; align-items: center; gap: 8px;
-  background: none; border: none; color: var(--sage);
+  background: none; border: none; color: var(--honey);
   font-size: 13px; font-weight: 600; padding: 0; margin-top: 20px;
 }
 .location-picker .chevron { color: var(--paper-dim); font-size: 16px; }
@@ -979,9 +1037,23 @@ body:has(.bag-detail) .bottom-nav, body:has(.merchant-profile) .bottom-nav { dis
   .two-col { grid-template-columns: 1fr; }
   .merchant-hero { grid-template-columns: 1fr; }
   .merchant-visual { min-height: 160px; }
+  .home-hero { grid-template-columns: 1fr; gap: 20px; }
+  .home-hero-visual { min-height: 200px; }
 
   /* Trop de pills (langues + Favoris + Mon compte + Espace commerçant) pour
      tenir à côté du logo — on les laisse s'étaler sur toute la largeur. */
   header { flex-direction: column; align-items: stretch; }
   .head-right { width: 100%; flex-wrap: wrap; }
+}
+
+/* Garde-fou mobile/PWA : la recherche de ville ne doit jamais dépasser la
+   largeur de l'écran (ex. débordement vu sur <768px) — largeur desktop
+   inchangée au-delà de ce seuil. */
+@media (max-width: 768px) {
+  .home-hero-search-row,
+  .home-hero-search-row input {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
 }

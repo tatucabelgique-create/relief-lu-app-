@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState, lazy, Suspense } from "react";
+import { useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "../lib/i18n.jsx";
 import { supabase } from "../lib/supabase";
 import { loadActiveBags, loadSoldOutToday, loadMerchantsWithoutActiveBag } from "../lib/bags";
 import { getMerchantOrNull } from "../lib/merchants";
-import { haversineKm, loadSavedPosition, locate, savePosition, reverseGeocode } from "../lib/geolocation";
+import { haversineKm, loadSavedPosition, locate, savePosition, reverseGeocode, searchPlaces } from "../lib/geolocation";
 import { useFavorites } from "../lib/favorites";
 import { getMerchantRatings } from "../lib/reviews";
 import BagCard, { isToday, isTomorrow } from "./BagCard.jsx";
@@ -53,6 +53,14 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
   // puisqu'elle matche déjà le nom du commerçant en plus du titre (voir
   // plus bas, étendu pour matcher aussi la ville du commerçant).
   const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get("city") || "");
+  // Recherche ville/adresse du hero d'accueil (capture TGTG fournie) —
+  // état distinct de `search` ci-dessus : celui-ci filtre les sachets par
+  // mots-clés, alors que le hero doit resélectionner une position (même
+  // résultat que "Utiliser ma position"), pas filtrer la liste affichée.
+  const [heroPlaceQuery, setHeroPlaceQuery] = useState("");
+  const [heroPlaceResults, setHeroPlaceResults] = useState([]);
+  const [heroPlaceSearching, setHeroPlaceSearching] = useState(false);
+  const heroPlaceDebounceRef = useRef(null);
   const [diet, setDiet] = useState("");
   const [pickupTime, setPickupTime] = useState("");
   // Puce "Snacks sucrés & salés" de CategoryIconRow — pas de filtre
@@ -198,6 +206,30 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
     setUserPosLabel(label || null);
     savePosition({ ...pos, label: label || null });
     setGeoStatus("ok");
+  }
+
+  // Recherche ville/adresse du hero — même pattern de debounce que
+  // LocationPicker.jsx, mais à partir de 3 caractères seulement (champ
+  // principal de la page d'accueil, pas une feuille de recherche dédiée).
+  useEffect(() => {
+    if (heroPlaceQuery.trim().length < 3) {
+      setHeroPlaceResults([]);
+      setHeroPlaceSearching(false);
+      return;
+    }
+    setHeroPlaceSearching(true);
+    clearTimeout(heroPlaceDebounceRef.current);
+    heroPlaceDebounceRef.current = setTimeout(async () => {
+      setHeroPlaceResults(await searchPlaces(heroPlaceQuery));
+      setHeroPlaceSearching(false);
+    }, 300);
+    return () => clearTimeout(heroPlaceDebounceRef.current);
+  }, [heroPlaceQuery]);
+
+  function handleHeroPlaceSelect(place) {
+    handleSelectPlace({ lat: place.lat, lng: place.lng }, place.label);
+    setHeroPlaceQuery("");
+    setHeroPlaceResults([]);
   }
 
   async function handleLocate() {
@@ -459,22 +491,27 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
     );
   }
 
+  const locationPickerButton = (
+    <button className="location-picker" onClick={() => setShowLocationPicker(true)}>
+      <svg className="location-picker-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#EFE6D3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+        <circle cx="12" cy="10" r="3" />
+      </svg>
+      {geoStatus === "loading" ? (
+        t("filters.locating")
+      ) : userPos ? (
+        <>
+          <b>{t("filters.currentPosition")}</b>
+          {userPosLabel && <span className="location-picker-value">{userPosLabel}</span>}
+        </>
+      ) : (
+        t("filters.useLocation")
+      )}
+    </button>
+  );
+
   return (
     <div>
-      <button className="location-picker" onClick={() => setShowLocationPicker(true)}>
-        📍{" "}
-        {geoStatus === "loading" ? (
-          t("filters.locating")
-        ) : userPos ? (
-          <>
-            <b>{t("filters.currentPosition")}</b>
-            {userPosLabel && <span className="location-picker-value">{userPosLabel}</span>}
-          </>
-        ) : (
-          t("filters.useLocation")
-        )}
-        <span className="chevron">›</span>
-      </button>
       {showLocationPicker &&
         createPortal(
           <LocationPicker
@@ -489,8 +526,49 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
         )}
       {!compact && (
         <>
-          <h1 className="page-title">{t("public.title")}</h1>
-          <p className="page-sub">{t("public.sub")}</p>
+          <div className="home-hero">
+            <div className="home-hero-text">
+              <span className="home-hero-overline">{t("public.overline")}</span>
+              <h1 className="page-title">{t("public.title")}</h1>
+              <p className="page-sub">{t("public.sub")}</p>
+              <div className="home-hero-search-row">
+                <span className="home-hero-search-icon">🔎</span>
+                <input
+                  type="text"
+                  placeholder={t("public.citySearchPlaceholder")}
+                  value={heroPlaceQuery}
+                  onChange={(e) => setHeroPlaceQuery(e.target.value)}
+                />
+                {heroPlaceQuery && (
+                  <button
+                    type="button"
+                    className="home-hero-search-clear"
+                    aria-label={t("public.citySearchPlaceholder")}
+                    onClick={() => setHeroPlaceQuery("")}
+                  >
+                    ✕
+                  </button>
+                )}
+                {!heroPlaceSearching && heroPlaceResults.length > 0 && (
+                  <ul className="home-hero-search-results">
+                    {heroPlaceResults.map((place, i) => (
+                      <li key={`${place.label}-${i}`}>
+                        <button type="button" onClick={() => handleHeroPlaceSelect(place)}>
+                          {place.label}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              {locationPickerButton}
+            </div>
+            <div className="home-hero-visual">
+              <span className="home-hero-visual-logo">
+                relief<span>.lu</span>
+              </span>
+            </div>
+          </div>
 
           <ImpactBanner />
           <CategoryIconRow
