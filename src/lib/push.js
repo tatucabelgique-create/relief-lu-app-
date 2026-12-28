@@ -42,6 +42,33 @@ export async function subscribeToPush(userId) {
   return subscription;
 }
 
+// Silencieux : pas de requestPermission, jamais appelé si la permission
+// n'est pas déjà "granted" — à n'utiliser qu'en resync automatique, jamais
+// comme déclencheur d'une demande de permission.
+export async function resyncPushSubscription(userId) {
+  if (Notification.permission !== "granted") return;
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    const subscription =
+      (await getCurrentSubscription()) ||
+      (await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+      }));
+
+    const json = subscription.toJSON();
+    await supabase.from("push_subscriptions").upsert(
+      {
+        user_id: userId,
+        endpoint: json.endpoint,
+        p256dh: json.keys.p256dh,
+        auth: json.keys.auth,
+      },
+      { onConflict: "endpoint" }
+    );
+  } catch {}
+}
+
 export async function unsubscribeFromPush() {
   const subscription = await getCurrentSubscription();
   if (!subscription) return;

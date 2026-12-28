@@ -15,6 +15,20 @@ const CACHE = "relief-lu-__BUILD_ID__";
 // pas être fiables selon le navigateur, ex. Safari/iOS).
 const ASSETS = ["./manifest.json", "./icon-192.png", "./icon-512.png"];
 
+// Mêmes valeurs que VITE_VAPID_PUBLIC_KEY / VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY
+// (.env.local) — sw.js n'est pas bundlé par Vite, donc pas d'import.meta.env
+// ici ; clé anon et clé VAPID publique ne sont pas secrètes (déjà exposées
+// dans le bundle client), d'où ce hardcode pour pushsubscriptionchange.
+const VAPID_PUBLIC_KEY = "BGpA9U_1TZfvqGvEQG3x0sDb4s8qaFSZJpuuL7MoT1-AIjoDDCX878bvClA1qKKkQRI2qBGFTSv0Piic2uXGu-4";
+const SUPABASE_URL = "https://ucxsqregeorfjakgomaj.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVjeHNxcmVnZW9yZmpha2dvbWFqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxOTc1MjIsImV4cCI6MjEwMTc3MzUyMn0.-S2csTBH-qpbK60N5RM-lxwjOG9seo1vkIwqTG0MG24";
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  return Uint8Array.from([...atob(base64)].map((c) => c.charCodeAt(0)));
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE).then((cache) => cache.addAll(ASSETS))
@@ -123,5 +137,33 @@ self.addEventListener("notificationclick", (event) => {
       }
       return self.clients.openWindow(url);
     })
+  );
+});
+
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    (async () => {
+      const oldEndpoint = event.oldSubscription?.endpoint;
+      const subscription =
+        event.newSubscription ||
+        (await self.registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+        }));
+      if (!oldEndpoint) return;
+      const json = subscription.toJSON();
+      await fetch(
+        `${SUPABASE_URL}/rest/v1/push_subscriptions?endpoint=eq.${encodeURIComponent(oldEndpoint)}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          },
+          body: JSON.stringify({ endpoint: json.endpoint, p256dh: json.keys.p256dh, auth: json.keys.auth }),
+        }
+      );
+    })()
   );
 });

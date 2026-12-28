@@ -5,6 +5,7 @@ import { checkIsAdmin } from "./lib/admin";
 import { trackEvent } from "./lib/analytics";
 import { getMerchantOrNull, isRegistrationComplete } from "./lib/merchants";
 import { captureReferralParam, claimReferral } from "./lib/referral";
+import { resyncPushSubscription } from "./lib/push";
 import Header from "./components/Header.jsx";
 import BottomNav from "./components/BottomNav.jsx";
 import PublicView from "./components/PublicView.jsx";
@@ -142,6 +143,7 @@ export default function App() {
     if (user) {
       refreshMerchant(user.id);
       claimReferral(user.id);
+      resyncPushSubscription(user.id);
     } else {
       setMerchant(undefined);
     }
