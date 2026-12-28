@@ -33,14 +33,27 @@
     display:flex; align-items:center; justify-content:center;
     transition:opacity 400ms ease;
   }
-  #pwa-splash img{
-    width:84px; height:84px; border-radius:22px;
-    filter:drop-shadow(0 0 24px rgba(232,163,61,0.55));
-    animation:globeSpin 1.6s linear infinite;
+  #pwa-splash .sphere{
+    position:relative;
+    width:96px; height:96px; border-radius:50%;
+    background-image:url('%BASE_URL%icon-192.png');
+    background-size:auto 70%;
+    background-repeat:repeat-x;
+    background-position:0% center;
+    box-shadow:
+      inset -16px -14px 28px rgba(0,0,0,0.8),
+      inset 8px 8px 18px rgba(232,163,61,0.35),
+      0 0 28px rgba(232,163,61,0.2);
+    animation:sphereRotate 2.5s linear infinite;
   }
-  @keyframes globeSpin{
-    from{transform:perspective(600px) rotateY(0deg);}
-    to{transform:perspective(600px) rotateY(360deg);}
+  #pwa-splash .sphere::before{
+    content:"";
+    position:absolute; inset:0; border-radius:50%;
+    background:radial-gradient(circle at 30% 26%, rgba(255,255,255,0.55) 0%, rgba(232,163,61,0.25) 28%, rgba(255,255,255,0) 55%);
+  }
+  @keyframes sphereRotate{
+    from{background-position:0% center;}
+    to{background-position:200% center;}
   }
 </style>
 <script>
@@ -51,7 +64,7 @@
     var isStandalone = window.matchMedia('(display-mode: standalone)').matches
       || window.navigator.standalone === true;
     if (!isStandalone) return;
-    document.write('<div id="pwa-splash"><img src="%BASE_URL%icon-192.png" alt=""></div>');
+    document.write('<div id="pwa-splash"><div class="sphere"></div></div>');
   })();
 </script>
 </head>
