@@ -123,6 +123,13 @@ h1.page-title {
   background: linear-gradient(0deg, rgba(22,35,44,0.65) 0%, rgba(22,35,44,0) 45%),
     url('/img/panier-du-soir.jpg') center/cover no-repeat;
 }
+/* Sous 768px, le bleed droit ci-dessus débordait jusqu'au bord de l'écran
+   alors que le texte au-dessus (et .panel juste en dessous) restent dans
+   les marges de .wrap — photo réalignée dans ces mêmes marges, avec des
+   coins arrondis, au lieu du bord à bord desktop. */
+@media (max-width: 767px) {
+  .home-hero-visual { margin-right: 0; border-radius: 16px; }
+}
 .home-hero-visual-logo {
   position: absolute; bottom: 18px; left: 18px;
   font-family: 'Fraunces', serif; font-weight: 680; font-size: 18px;
