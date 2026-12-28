@@ -26,6 +26,34 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,560;9..144,680&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  #pwa-splash{
+    position:fixed; inset:0; z-index:9999;
+    background:#16232C;
+    display:flex; align-items:center; justify-content:center;
+    transition:opacity 400ms ease;
+  }
+  #pwa-splash img{
+    width:84px; height:84px; border-radius:22px;
+    filter:drop-shadow(0 0 24px rgba(232,163,61,0.55));
+    animation:globeSpin 1.6s linear infinite;
+  }
+  @keyframes globeSpin{
+    from{transform:perspective(600px) rotateY(0deg);}
+    to{transform:perspective(600px) rotateY(360deg);}
+  }
+</style>
+<script>
+  /* Affiché avant le premier paint, uniquement en PWA installée (sinon
+     masqué pour le site web classique) — doit rester synchrone, sans
+     attendre main.jsx, pour éviter un flash de fond blanc au lancement. */
+  (function(){
+    var isStandalone = window.matchMedia('(display-mode: standalone)').matches
+      || window.navigator.standalone === true;
+    if (!isStandalone) return;
+    document.write('<div id="pwa-splash"><img src="%BASE_URL%icon-192.png" alt=""></div>');
+  })();
+</script>
 </head>
 <body>
   <div id="root"></div>

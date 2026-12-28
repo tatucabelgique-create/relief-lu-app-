@@ -59,6 +59,20 @@ export default function App() {
   // ou les query params de l'URL — sans ça, l'échec est totalement silencieux
   // et l'app a juste l'air de "rester déconnectée" sans dire pourquoi.
   useEffect(() => {
+    // Splash injecté en inline (voir app.html, avant tout JS) pour éviter un
+    // flash au lancement en PWA — on le retire ici dès que React a pris la
+    // main, avec un minimum d'affichage de 600ms pour éviter l'effet inverse
+    // (un flash trop bref si l'app était déjà prête).
+    const splash = document.getElementById("pwa-splash");
+    if (!splash) return;
+    const timer = setTimeout(() => {
+      splash.style.opacity = "0";
+      setTimeout(() => splash.remove(), 400);
+    }, 600);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
     const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
     const searchParams = new URLSearchParams(window.location.search);
     const description =
