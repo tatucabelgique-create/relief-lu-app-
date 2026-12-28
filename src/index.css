@@ -130,6 +130,12 @@ h1.page-title {
 @media (max-width: 767px) {
   .home-hero-visual { margin-right: 0; border-radius: 16px; }
 }
+/* Desktop (>=768px) : annule le bleed bord-à-bord pour que le bord droit
+   de la photo retombe pile sur le bord droit du conteneur .wrap — qui est
+   aussi celui du sélecteur FR/DE/EN dans le header (même conteneur). */
+@media (min-width: 768px) {
+  .home-hero-visual { margin-right: 0; border-radius: 16px; }
+}
 .home-hero-visual-logo {
   position: absolute; bottom: 18px; left: 18px;
   font-family: 'Fraunces', serif; font-weight: 680; font-size: 18px;
