@@ -93,7 +93,7 @@ h1.page-title {
 .home-hero-search-row input::placeholder { color: var(--paper-dim); }
 .home-hero-search-icon {
   position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
-  font-size: 14px; opacity: 0.55; pointer-events: none;
+  opacity: 0.55; pointer-events: none;
 }
 .home-hero-search-clear {
   position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
@@ -136,13 +136,6 @@ h1.page-title {
 @media (min-width: 768px) {
   .home-hero-visual { margin-right: 0; border-radius: 16px; }
 }
-.home-hero-visual-logo {
-  position: absolute; bottom: 18px; left: 18px;
-  font-family: 'Fraunces', serif; font-weight: 680; font-size: 18px;
-  color: var(--paper); text-shadow: 0 1px 6px rgba(0,0,0,0.5);
-}
-.home-hero-visual-logo span { color: var(--honey); }
-
 .grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
   gap: 20px; padding-bottom: 60px;
@@ -1074,5 +1067,13 @@ body:has(.bag-detail) .bottom-nav, body:has(.merchant-profile) .bottom-nav { dis
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
+  }
+  .home-hero-search-row input {
+    font-size: 10.5px;
+    padding-left: 38px;
+    padding-right: 14px;
+  }
+  .home-hero-search-icon {
+    left: 14px;
   }
 }

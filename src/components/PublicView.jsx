@@ -547,7 +547,21 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
               <h1 className="page-title">{t("public.title")}</h1>
               <p className="page-sub">{t("public.sub")}</p>
               <div className="home-hero-search-row">
-                <span className="home-hero-search-icon">🔎</span>
+                <svg
+                  className="home-hero-search-icon"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#16232C"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
                 <input
                   type="text"
                   placeholder={t("public.citySearchPlaceholder")}
@@ -578,11 +592,7 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
               </div>
               {locationPickerButton}
             </div>
-            <div className="home-hero-visual">
-              <span className="home-hero-visual-logo">
-                relief<span>.lu</span>
-              </span>
-            </div>
+            <div className="home-hero-visual" />
           </div>
 
           <ImpactBanner />
