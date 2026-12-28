@@ -1025,11 +1025,17 @@ body:has(.bag-detail) .bottom-nav, body:has(.merchant-profile) .bottom-nav { dis
    panier" — pas de désaturation de toute la carte. Pas de curseur
    cliquable (pas de onClick ici).
 */
-.card-placeholder {
-  cursor: default;
-  filter: grayscale(0.85);
+/* Grisé sélectivement (thumb/texte), pas toute la carte via un filter sur
+   le conteneur — un filter parent s'applique aussi à ses enfants sans
+   qu'un enfant puisse s'en exempter, ce qui désaturait aussi le cœur
+   favoris rouge (--red) malgré son propre style. Même motif que
+   .card-sold-out juste au-dessus. */
+.card-placeholder { cursor: default; }
+.card-placeholder .thumb { filter: grayscale(0.85); opacity: 0.72; }
+.card-placeholder .merchant > span, .card-placeholder h3, .card-placeholder .meta, .card-placeholder .price, .card-placeholder .price-original {
   opacity: 0.72;
 }
+.card-placeholder .favorite-btn-inline { opacity: 1; }
 .carousel-track::-webkit-scrollbar { height: 6px; }
 .carousel-track::-webkit-scrollbar-thumb { background: rgba(239,230,211,0.15); border-radius: 6px; }
 

@@ -43,7 +43,7 @@ export async function loadMerchantsWithoutActiveBag() {
   // donner un aperçu concret de ce que ce commerçant propose d'habitude.
   const { data: pastBags, error: pastErr } = await supabase
     .from("bags")
-    .select("merchant_id, title, price_cents, original_price_cents, image_url")
+    .select("merchant_id, title, price_cents, original_price_cents, image_url, pickup_start")
     .in("merchant_id", withoutActive.map((m) => m.id))
     .order("created_at", { ascending: false });
   if (pastErr) throw pastErr;

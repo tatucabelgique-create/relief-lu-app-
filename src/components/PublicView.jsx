@@ -206,6 +206,11 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
     setUserPosLabel(label || null);
     savePosition({ ...pos, label: label || null });
     setGeoStatus("ok");
+    // Trie par proximité plutôt que de masquer quoi que ce soit — la ville
+    // sert uniquement à réordonner la grille déjà complète, pas à en
+    // retirer des résultats.
+    setSort("distance");
+    document.getElementById("discover-results")?.scrollIntoView({ behavior: "smooth" });
   }
 
   // Recherche ville/adresse du hero — même pattern de debounce que
@@ -324,6 +329,16 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
       list = list.filter((m) => {
         const city = m.city?.toLowerCase();
         return m.business_name?.toLowerCase().includes(q) || (city && (city.includes(q) || q.includes(city)));
+      });
+    }
+    // Triés du plus proche au plus loin dès qu'une position est connue
+    // (GPS ou ville recherchée) — pas de case "sort" dédiée ici comme pour
+    // les vrais paniers, ce sous-ensemble reste toujours par proximité.
+    if (userPos) {
+      list = [...list].sort((a, b) => {
+        if (a.distanceKm == null) return 1;
+        if (b.distanceKm == null) return -1;
+        return a.distanceKm - b.distanceKm;
       });
     }
 
@@ -666,7 +681,14 @@ export default function PublicView({ user, pendingReserveBagId, onPendingReserve
                 puisqu'un commerçant sans panier n'a pas encore de catégorie
                 à filtrer. */}
             {newMerchantsWithDistance.map((m) => (
-              <MerchantPlaceholderCard key={m.id} merchant={m} distanceKm={m.distanceKm} onOpen={setViewingMerchant} />
+              <MerchantPlaceholderCard
+                key={m.id}
+                merchant={m}
+                distanceKm={m.distanceKm}
+                onOpen={setViewingMerchant}
+                onToggleFavorite={user ? toggleFavorite : undefined}
+                isFavorite={favoriteIds.has(m.id)}
+              />
             ))}
           </>
         )}

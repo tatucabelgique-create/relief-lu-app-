@@ -1,4 +1,5 @@
 import { useI18n } from "../lib/i18n.jsx";
+import { isToday } from "./BagCard.jsx";
 
 // Un commerçant vérifié sans panier actif en ce moment (tout nouveau, ou
 // simplement entre deux fournées) — mélangé directement dans la même grille
@@ -17,10 +18,15 @@ import { useI18n } from "../lib/i18n.jsx";
 // carte, pour donner un vrai aperçu de ce qu'il propose d'habitude plutôt
 // que de laisser deviner. Un commerçant qui n'a encore jamais rien publié
 // (lastBag === null) retombe sur l'ancien texte générique.
-export default function MerchantPlaceholderCard({ merchant, distanceKm, onOpen }) {
+export default function MerchantPlaceholderCard({ merchant, distanceKm, onOpen, onToggleFavorite, isFavorite }) {
   const { t } = useI18n();
   const bag = merchant.lastBag;
   const hasDiscount = bag?.original_price_cents && bag.original_price_cents > bag.price_cents;
+  // "Épuisé aujourd'hui" seulement si le dernier panier était bien prévu
+  // aujourd'hui — sinon ce serait faux pour un commerçant épuisé depuis
+  // des semaines (lastBag peut être n'importe quel panier passé, voir
+  // loadMerchantsWithoutActiveBag dans lib/bags.js).
+  const soldOutToday = bag && isToday(bag.pickup_start);
 
   return (
     <div
@@ -45,7 +51,9 @@ export default function MerchantPlaceholderCard({ merchant, distanceKm, onOpen }
         }
       >
         {!bag?.image_url && !(bag && merchant.banner_url) && "🥡"}
-        <div className="pill-base badge-availability badge-sold-out">{t("public.comingSoon")}</div>
+        <div className="pill-base badge-availability badge-sold-out">
+          {soldOutToday ? t("public.soldOutTodayBadge") : t("public.comingSoon")}
+        </div>
         {merchant.logo_url && (
           <div className="merchant-logo">
             <img src={merchant.logo_url} alt="" loading="lazy" />
@@ -55,6 +63,17 @@ export default function MerchantPlaceholderCard({ merchant, distanceKm, onOpen }
       <div className="body">
         <div className="merchant row">
           <span>{merchant.business_name}</span>
+          {onToggleFavorite && (
+            <button
+              className={`favorite-btn-inline ${isFavorite ? "active" : ""}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleFavorite(merchant.id);
+              }}
+            >
+              {isFavorite ? "♥" : "♡"}
+            </button>
+          )}
         </div>
         <h3>{bag?.title || t("public.noBagRightNow")}</h3>
         <div className="meta">
