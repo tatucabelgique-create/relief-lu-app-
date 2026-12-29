@@ -4,7 +4,30 @@ import { logPwaInstall } from "../lib/pwaInstalls";
 
 const DISMISS_KEY = "relief_install_dismissed";
 const COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000; // 14 jours
-const IOS_INSTALL_LOGGED_KEY = "relief_pwa_install_logged_ios";
+// Clé unique partagée par les deux chemins de journalisation (iOS standalone
+// et appinstalled Android/Chrome) pour qu'un même appareil ne soit jamais
+// compté deux fois, quelle que soit la plateforme détectée.
+const INSTALL_LOGGED_KEY = "relief_pwa_install_logged";
+const DEVICE_ID_KEY = "relief_device_id";
+
+function getDeviceId() {
+  let id = localStorage.getItem(DEVICE_ID_KEY);
+  if (!id) {
+    id = typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    localStorage.setItem(DEVICE_ID_KEY, id);
+  }
+  return id;
+}
+
+function isInstallAlreadyLogged() {
+  return !!localStorage.getItem(INSTALL_LOGGED_KEY);
+}
+
+function markInstallLogged() {
+  localStorage.setItem(INSTALL_LOGGED_KEY, getDeviceId());
+}
 
 // Bandeau discret d'invitation à l'installation PWA — se redéclenche
 // périodiquement (à chaque ouverture du détail d'un sachet, voir
@@ -45,18 +68,26 @@ export default function InstallPrompt() {
   const isStandalone =
     typeof window !== "undefined" &&
     (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true);
-  const isIOS = typeof navigator !== "undefined" && /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  // iPadOS 13+ s'annonce comme "MacIntel" (UA desktop) : le seul moyen fiable
+  // de le distinguer d'un vrai Mac est son écran tactile (maxTouchPoints>1),
+  // sans quoi ces iPad finissent comptés comme Desktop.
+  const isIOS =
+    typeof navigator !== "undefined" &&
+    (/iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) &&
+    !window.MSStream;
   const isAndroid = typeof navigator !== "undefined" && /Android/.test(navigator.userAgent);
 
   // iOS n'a aucun événement "appinstalled" — on journalise donc la première
   // fois que cet appareil est vu en mode standalone (lancé depuis l'écran
   // d'accueil), une seule fois par appareil grâce au flag localStorage.
   // Android/Chrome sont journalisés au vrai moment de l'installation,
-  // via l'événement "appinstalled" plus bas.
+  // via l'événement "appinstalled" plus bas. Les deux chemins partagent le
+  // même flag pour ne jamais compter un appareil deux fois.
   useEffect(() => {
     if (!isStandalone || !isIOS) return;
-    if (localStorage.getItem(IOS_INSTALL_LOGGED_KEY)) return;
-    localStorage.setItem(IOS_INSTALL_LOGGED_KEY, "1");
+    if (isInstallAlreadyLogged()) return;
+    markInstallLogged();
     logPwaInstall("ios");
   }, [isStandalone, isIOS]);
 
@@ -93,7 +124,9 @@ export default function InstallPrompt() {
     function handleInstalled() {
       setShow(false);
       setDeferredPrompt(null);
-      logPwaInstall(isAndroid ? "android" : "other");
+      if (isInstallAlreadyLogged()) return;
+      markInstallLogged();
+      logPwaInstall(isIOS ? "ios" : isAndroid ? "android" : "other");
     }
     window.addEventListener("appinstalled", handleInstalled);
 
